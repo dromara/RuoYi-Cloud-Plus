@@ -2,7 +2,7 @@ package org.dromara.workflow.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
-import com.baomidou.mybatisplus.core.toolkit.IdWorker;
+import org.dromara.common.mybatis.utils.IdGeneratorUtil;
 import lombok.RequiredArgsConstructor;
 import org.dromara.common.core.exception.ServiceException;
 import org.dromara.common.core.utils.StringUtils;
@@ -217,7 +217,7 @@ public class WorkflowServiceImpl implements WorkflowService {
             throw new ServiceException("定时启动参数不能为空");
         }
         String businessId = StringUtils.isNotBlank(request.getBusinessId())
-            ? request.getBusinessId().trim() : String.valueOf(IdWorker.getId());
+            ? request.getBusinessId().trim() : IdGeneratorUtil.nextId();
         return FlowEngine.insService().startByTimer(businessId, request.getDefinitionId(),
             request.getNodeCode(), request.getPayload(), WorkflowContext.create(request.getHandler())).getId();
     }

@@ -1,5 +1,8 @@
 package org.dromara.workflow.demo;
 
+import com.baomidou.mybatisplus.core.incrementer.DefaultIdentifierGenerator;
+import com.baomidou.mybatisplus.core.incrementer.IdentifierGenerator;
+import cn.hutool.extra.spring.SpringUtil;
 import org.dromara.warm.flow.core.FlowEngine;
 import org.dromara.warm.flow.core.config.WarmFlow;
 import org.dromara.warm.flow.core.entity.Definition;
@@ -38,7 +41,10 @@ class DemoTimerInspectHandlerTest {
         WarmFlow flowConfig = mock(WarmFlow.class);
         when(flowConfig.getSystemHandler()).thenReturn("0");
 
-        try (MockedStatic<FlowEngine> engine = mockStatic(FlowEngine.class)) {
+        try (MockedStatic<FlowEngine> engine = mockStatic(FlowEngine.class);
+             var spring = mockStatic(SpringUtil.class)) {
+            spring.when(() -> SpringUtil.getBean(IdentifierGenerator.class))
+                .thenReturn(DefaultIdentifierGenerator.getInstance());
             engine.when(FlowEngine::defService).thenReturn(defService);
             engine.when(FlowEngine::insService).thenReturn(insService);
             engine.when(FlowEngine::getFlowConfig).thenReturn(flowConfig);
