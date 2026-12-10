@@ -1,7 +1,11 @@
 package org.dromara.resource.service;
 
+import org.dromara.common.core.domain.PageResult;
+import org.dromara.common.mybatis.core.page.PageQuery;
 import org.dromara.common.push.dto.PushPayloadDTO;
+import org.dromara.resource.domain.bo.SysMessageQueryBo;
 import org.dromara.resource.domain.vo.SysMessageBoxVo;
+import org.dromara.resource.domain.vo.SysMessageVo;
 
 import java.util.List;
 
@@ -11,6 +15,16 @@ import java.util.List;
  * @author Lion Li
  */
 public interface ISysMessageService {
+
+    /**
+     * 分页查询当前用户的消息，并按消息分类筛选。
+     *
+     * @param userId    当前用户ID
+     * @param query     查询条件
+     * @param pageQuery 分页参数
+     * @return 消息分页数据
+     */
+    PageResult<SysMessageVo> queryPageList(Long userId, SysMessageQueryBo query, PageQuery pageQuery);
 
     /**
      * 查询当前用户消息盒子数据

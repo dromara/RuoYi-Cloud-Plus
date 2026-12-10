@@ -2,23 +2,28 @@ package org.dromara.resource.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
+import org.dromara.common.core.domain.PageResult;
 import org.dromara.common.core.enums.PushSourceEnum;
 import org.dromara.common.core.enums.PushTypeEnum;
 import org.dromara.common.core.exception.ServiceException;
+import org.dromara.common.core.utils.MapstructUtils;
 import org.dromara.common.core.utils.StringUtils;
 import org.dromara.common.json.utils.JsonUtils;
+import org.dromara.common.mybatis.core.mapper.LambdaCrudChainWrapper;
+import org.dromara.common.mybatis.core.page.PageQuery;
 import org.dromara.common.mybatis.utils.IdGeneratorUtil;
 import org.dromara.common.push.dto.PushPayloadDTO;
 import org.dromara.resource.domain.SysMessage;
+import org.dromara.resource.domain.bo.SysMessageQueryBo;
 import org.dromara.resource.domain.vo.SysMessageBoxVo;
 import org.dromara.resource.domain.vo.SysMessageVo;
 import org.dromara.resource.mapper.SysMessageMapper;
 import org.dromara.resource.service.ISysMessageService;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -30,11 +35,6 @@ import java.util.Map;
 @RequiredArgsConstructor
 @Service
 public class SysMessageServiceImpl implements ISysMessageService {
-
-    /**
-     * 全局广播用户标识（所有用户可见）
-     */
-    private static final String GLOBAL_USER_IDS = "0";
 
     /**
      * 消息分类：系统消息
@@ -51,17 +51,24 @@ public class SysMessageServiceImpl implements ISysMessageService {
      */
     private static final String CATEGORY_WORKFLOW = "workflow";
 
-    /**
-     * 消息盒子每页展示最大条数
-     */
     private static final int BOX_LIMIT = 100;
-
-    /**
-     * 消息盒子展示消息天数（仅展示30天内）
-     */
-    private static final long BOX_DAYS = 30L;
+    private static final String GLOBAL_USER_IDS = "0";
 
     private final SysMessageMapper messageMapper;
+
+    /**
+     * 分页查询当前用户的消息，并按消息分类筛选。
+     *
+     * @param userId    当前用户ID
+     * @param query     查询条件
+     * @param pageQuery 分页参数
+     * @return 消息分页数据
+     */
+    @Override
+    public PageResult<SysMessageVo> queryPageList(Long userId, SysMessageQueryBo query, PageQuery pageQuery) {
+        IPage<SysMessage> page = visibleMessages(userId, query.getCategory()).page(pageQuery.build());
+        return PageResult.build(page.getRecords().stream().map(this::buildVo).toList(), page.getTotal());
+    }
 
     /**
      * 查询当前用户消息盒子数据
@@ -122,26 +129,19 @@ public class SysMessageServiceImpl implements ISysMessageService {
         return payload;
     }
 
-    /**
-     * 根据分类和用户ID查询消息列表
-     * 仅查询30天内、最多100条、按时间倒序
-     *
-     * @param category 消息分类
-     * @param userId   用户ID
-     * @return 消息VO列表
-     */
+    /** 每个分类只返回最近 100 条，供客户端维护阅读状态。 */
     private List<SysMessageVo> selectMessageList(String category, Long userId) {
-        List<SysMessage> list = messageMapper.lambda()
-            .eq(SysMessage::getCategory, category)
-            .ge(SysMessage::getCreateTime, LocalDateTime.now().minusDays(BOX_DAYS))
-            .and(wrapper ->
-                wrapper.eq(SysMessage::getSendUserIds, GLOBAL_USER_IDS)
-                    .or()
-                    .findInSet(userId, SysMessage::getSendUserIds)
-            )
-            .orderByDesc(SysMessage::getCreateTime, SysMessage::getMessageId)
-            .list(new Page<>(1, BOX_LIMIT, false));
-        return list.stream().map(this::buildVo).toList();
+        return visibleMessages(userId, category).list(new Page<>(1, BOX_LIMIT, false))
+            .stream().map(this::buildVo).toList();
+    }
+
+    /** 消息盒子与历史分页共用分类、接收范围和排序条件。 */
+    private LambdaCrudChainWrapper<SysMessage, SysMessageVo> visibleMessages(Long userId, String category) {
+        return messageMapper.lambda()
+            .eq(StringUtils.isNotBlank(category), SysMessage::getCategory, category)
+            .and(wrapper -> wrapper.eq(SysMessage::getSendUserIds, GLOBAL_USER_IDS)
+                .or().findInSet(userId, SysMessage::getSendUserIds))
+            .orderByDesc(SysMessage::getCreateTime, SysMessage::getMessageId);
     }
 
     /**
@@ -173,16 +173,7 @@ public class SysMessageServiceImpl implements ISysMessageService {
      * @return 消息展示VO
      */
     private SysMessageVo buildVo(SysMessage entity) {
-        SysMessageVo vo = new SysMessageVo();
-        vo.setMessageId(entity.getMessageId());
-        vo.setCategory(entity.getCategory());
-        vo.setType(entity.getType());
-        vo.setSource(entity.getSource());
-        vo.setTitle(entity.getTitle());
-        vo.setMessage(entity.getMessage());
-        vo.setContent(entity.getContent());
-        vo.setPath(entity.getPath());
-        vo.setCreateTime(entity.getCreateTime());
+        SysMessageVo vo = MapstructUtils.convert(entity, SysMessageVo.class);
         vo.setData(parseData(entity.getDataJson()));
         return vo;
     }

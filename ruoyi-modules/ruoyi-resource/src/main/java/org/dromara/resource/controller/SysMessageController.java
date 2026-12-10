@@ -1,14 +1,16 @@
 package org.dromara.resource.controller;
 
 import lombok.RequiredArgsConstructor;
+import org.dromara.common.core.domain.PageResult;
 import org.dromara.common.core.domain.R;
+import org.dromara.common.mybatis.core.page.PageQuery;
 import org.dromara.common.satoken.utils.LoginHelper;
 import org.dromara.common.web.core.BaseController;
+import org.dromara.resource.domain.bo.SysMessageQueryBo;
 import org.dromara.resource.domain.vo.SysMessageBoxVo;
+import org.dromara.resource.domain.vo.SysMessageVo;
 import org.dromara.resource.service.ISysMessageService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 消息记录控制器
@@ -22,6 +24,23 @@ public class SysMessageController extends BaseController {
 
     private final ISysMessageService messageService;
 
+    /**
+     * 分页查询当前用户消息。
+     *
+     * @param query     消息分类筛选条件
+     * @param pageQuery 分页参数
+     * @return 当前用户消息分页数据
+     */
+    @GetMapping("/list")
+    public R<PageResult<SysMessageVo>> list(SysMessageQueryBo query, PageQuery pageQuery) {
+        return R.ok(messageService.queryPageList(LoginHelper.getUserId(), query, pageQuery));
+    }
+
+    /**
+     * 查询当前用户消息盒子数据
+     *
+     * @return 消息盒子数据
+     */
     @GetMapping("/box")
     public R<SysMessageBoxVo> getBox() {
         return R.ok(messageService.queryMessageBox(LoginHelper.getUserId()));

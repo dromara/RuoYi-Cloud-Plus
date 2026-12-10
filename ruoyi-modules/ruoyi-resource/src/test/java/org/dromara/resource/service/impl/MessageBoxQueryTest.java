@@ -7,14 +7,15 @@ import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.dromara.common.core.utils.MapstructUtils;
 import org.dromara.common.mybatis.core.mapper.LambdaCrudChainWrapper;
+import org.dromara.common.mybatis.core.page.PageQuery;
 import org.dromara.common.mybatis.enums.DataBaseType;
 import org.dromara.common.mybatis.helper.DataBaseHelper;
 import org.dromara.resource.domain.SysMessage;
+import org.dromara.resource.domain.bo.SysMessageQueryBo;
 import org.dromara.resource.domain.vo.SysMessageVo;
 import org.dromara.resource.mapper.SysMessageMapper;
 import org.junit.jupiter.api.Test;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 
@@ -49,7 +50,6 @@ class MessageBoxQueryTest {
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), "messages"), SysMessage.class);
         when(mapper.currentModelClass()).thenReturn(SysMessage.class);
         when(mapper.lambda()).thenAnswer(call -> new LambdaCrudChainWrapper<SysMessage, SysMessageVo>(mapper));
-        var earliest = LocalDateTime.now().minusDays(30);
         try (var spring = mockStatic(SpringUtil.class); var mapping = mockStatic(MapstructUtils.class);
              var db = mockStatic(DataBaseHelper.class)) {
             db.when(DataBaseHelper::getDataBaseType).thenReturn(DataBaseType.MY_SQL);
@@ -61,16 +61,12 @@ class MessageBoxQueryTest {
                 assertEquals(100, page.getSize());
                 String sql = query.getSqlSegment();
                 assertTrue(sql.contains("category ="), sql);
-                assertTrue(sql.contains("create_time >="), sql);
+                assertFalse(sql.contains("create_time >="), sql);
                 assertTrue(sql.contains("AND (send_user_ids ="), sql);
                 assertTrue(sql.contains("OR find_in_set('42' , send_user_ids) <> 0)"), sql);
                 assertTrue(sql.endsWith("ORDER BY create_time DESC,message_id DESC"), sql);
                 var values = query.getParamNameValuePairs().values();
                 assertTrue(values.contains("0"));
-                var cutoff = values.stream().filter(LocalDateTime.class::isInstance)
-                    .map(LocalDateTime.class::cast).findFirst().orElseThrow();
-                assertFalse(cutoff.isBefore(earliest));
-                assertFalse(cutoff.isAfter(LocalDateTime.now().minusDays(30)));
                 String category = values.stream().filter(String.class::isInstance).map(String.class::cast)
                     .filter(Set.of("system", "notice", "workflow")::contains).findFirst().orElseThrow();
                 var entity = new SysMessage();
@@ -85,6 +81,34 @@ class MessageBoxQueryTest {
             assertEquals(List.of("system"), result.getSystemList().stream().map(SysMessageVo::getCategory).toList());
             assertEquals(List.of("notice"), result.getNoticeList().stream().map(SysMessageVo::getCategory).toList());
             assertEquals(List.of("workflow"), result.getWorkflowList().stream().map(SysMessageVo::getCategory).toList());
+        }
+    }
+
+    @Test
+    void historyCanPagePastTheRecentHundred() {
+        var mapper = mock(SysMessageMapper.class);
+        TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), "messages"), SysMessage.class);
+        when(mapper.currentModelClass()).thenReturn(SysMessage.class);
+        when(mapper.lambda()).thenAnswer(call -> new LambdaCrudChainWrapper<SysMessage, SysMessageVo>(mapper));
+        try (var spring = mockStatic(SpringUtil.class); var db = mockStatic(DataBaseHelper.class)) {
+            db.when(DataBaseHelper::getDataBaseType).thenReturn(DataBaseType.MY_SQL);
+            db.when(() -> DataBaseHelper.findInSet(any(), anyString())).thenCallRealMethod();
+            when(mapper.selectPage(any(IPage.class), any())).thenAnswer(call -> {
+                IPage<SysMessage> page = call.getArgument(0);
+                LambdaCrudChainWrapper<SysMessage, SysMessageVo> query = call.getArgument(1);
+                assertEquals(11, page.getCurrent());
+                assertEquals(10, page.getSize());
+                String sql = query.getSqlSegment();
+                assertTrue(sql.contains("AND (send_user_ids ="), sql);
+                assertTrue(sql.contains("OR find_in_set('42' , send_user_ids) <> 0)"), sql);
+                assertTrue(sql.endsWith("ORDER BY create_time DESC,message_id DESC"), sql);
+                assertTrue(query.getParamNameValuePairs().containsValue("notice"));
+                return page.setTotal(105);
+            });
+            var query = new SysMessageQueryBo();
+            query.setCategory("notice");
+            var page = new SysMessageServiceImpl(mapper).queryPageList(42L, query, new PageQuery(10, 11));
+            assertEquals(105L, page.getTotal());
         }
     }
 }
