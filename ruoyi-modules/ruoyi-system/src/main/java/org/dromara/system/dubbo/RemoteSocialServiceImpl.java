@@ -6,8 +6,7 @@ import org.dromara.common.core.utils.MapstructUtils;
 import org.dromara.system.api.RemoteSocialService;
 import org.dromara.system.api.domain.bo.RemoteSocialBo;
 import org.dromara.system.api.domain.vo.RemoteSocialVo;
-import org.dromara.system.domain.bo.SysSocialBo;
-import org.dromara.system.domain.vo.SysSocialVo;
+import org.dromara.system.domain.SysSocial;
 import org.dromara.system.service.ISysSocialService;
 import org.springframework.stereotype.Service;
 
@@ -33,7 +32,7 @@ public class RemoteSocialServiceImpl implements RemoteSocialService {
      */
     @Override
     public List<RemoteSocialVo> selectByAuthId(String authId) {
-        List<SysSocialVo> list = sysSocialService.selectByAuthId(authId);
+        List<SysSocial> list = sysSocialService.listByAuthId(authId);
         return MapstructUtils.convert(list, RemoteSocialVo.class);
     }
 
@@ -44,8 +43,7 @@ public class RemoteSocialServiceImpl implements RemoteSocialService {
      */
     @Override
     public List<RemoteSocialVo> queryList(RemoteSocialBo bo) {
-        SysSocialBo params = MapstructUtils.convert(bo, SysSocialBo.class);
-        List<SysSocialVo> list = sysSocialService.queryList(params);
+        List<SysSocial> list = sysSocialService.listByUserIdAndSource(bo.getUserId(), bo.getSource());
         return MapstructUtils.convert(list, RemoteSocialVo.class);
     }
 
@@ -56,7 +54,7 @@ public class RemoteSocialServiceImpl implements RemoteSocialService {
      */
     @Override
     public void insertByBo(RemoteSocialBo bo) {
-        sysSocialService.insertByBo(MapstructUtils.convert(bo, SysSocialBo.class));
+        sysSocialService.insert(MapstructUtils.convert(bo, SysSocial.class));
     }
 
     /**
@@ -66,18 +64,19 @@ public class RemoteSocialServiceImpl implements RemoteSocialService {
      */
     @Override
     public void updateByBo(RemoteSocialBo bo) {
-        sysSocialService.updateByBo(MapstructUtils.convert(bo, SysSocialBo.class));
+        sysSocialService.updateById(MapstructUtils.convert(bo, SysSocial.class));
     }
 
     /**
      * 删除社会化关系
      *
      * @param socialId 社会化关系ID
+     * @param userId 当前登录用户ID
      * @return 结果
      */
     @Override
-    public Boolean deleteWithValidById(Long socialId) {
-        return sysSocialService.deleteWithValidById(socialId);
+    public boolean deleteById(Long socialId, Long userId) {
+        return sysSocialService.deleteById(socialId, userId);
     }
 
 }

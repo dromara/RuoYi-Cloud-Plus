@@ -7,6 +7,7 @@ import org.dromara.system.domain.bo.SysUserProfileBo;
 import org.dromara.system.service.ISysUserService;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -14,7 +15,7 @@ import static org.mockito.Mockito.*;
 
 class ProfileUpdateControllerTest {
     private final ISysUserService users = mock();
-    private final SysProfileController controller = new SysProfileController(users);
+    private final SysProfileController controller = new SysProfileController(users, mock());
 
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
@@ -28,7 +29,7 @@ class ProfileUpdateControllerTest {
             login.when(LoginHelper::getUserId).thenReturn(32L);
             var response = controller.updateProfile(request);
             assertTrue(R.isError(response));
-            assertTrue(response.getMsg().contains(duplicatePhone ? "手机号码已存在" : "邮箱账号已存在"));
+            assertEquals(duplicatePhone ? "该手机号已被其他账号绑定" : "该邮箱已被其他账号绑定", response.getMsg());
             verify(users, never()).updateUserProfile(any());
         }
     }
@@ -46,6 +47,38 @@ class ProfileUpdateControllerTest {
             verify(users).updateUserProfile(saved.capture());
             assertEquals(32L, saved.getValue().getUserId());
             assertEquals("Alice", saved.getValue().getNickName());
+        }
+    }
+
+    @Test
+    void preservesEmptyContactValuesForUnbinding() {
+        var request = new SysUserProfileBo();
+        request.setPhoneNumber("");
+        request.setEmail("");
+        when(users.updateUserProfile(any())).thenReturn(1);
+        try (var login = mockStatic(LoginHelper.class)) {
+            login.when(LoginHelper::getUserId).thenReturn(32L);
+            assertTrue(R.isSuccess(controller.updateProfile(request)));
+            var saved = ArgumentCaptor.forClass(SysUserBo.class);
+            verify(users).updateUserProfile(saved.capture());
+            assertEquals("", saved.getValue().getPhoneNumber());
+            assertEquals("", saved.getValue().getEmail());
+            assertNull(saved.getValue().getNickName());
+            verify(users, never()).checkPhoneUnique(any());
+            verify(users, never()).checkEmailUnique(any());
+        }
+    }
+
+    @Test
+    void updatesAvatarWithoutLocalPassword() {
+        var request = new SysUserProfileBo();
+        request.setAvatar(123L);
+        when(users.updateUserProfile(any())).thenReturn(1);
+        try (var login = mockStatic(LoginHelper.class)) {
+            login.when(LoginHelper::getUserId).thenReturn(32L);
+            assertTrue(R.isSuccess(controller.updateProfile(request)));
+            verify(users).updateUserProfile(argThat(user -> Long.valueOf(32L).equals(user.getUserId())
+                && Long.valueOf(123L).equals(user.getAvatar())));
         }
     }
 }

@@ -1,71 +1,63 @@
 package org.dromara.system.service;
 
-import org.dromara.system.domain.bo.SysSocialBo;
-import org.dromara.system.domain.vo.SysSocialVo;
+import org.dromara.system.domain.SysSocial;
 
 import java.util.List;
 
 /**
- * 社会化关系Service接口
+ * 第三方账号绑定服务层。
  *
  * @author thiszhc
  */
 public interface ISysSocialService {
 
     /**
-     * 根据ID查询社会化关系
+     * 查询用户在指定平台的账号绑定记录。
      *
-     * @param id 社会化关系的唯一标识符
-     * @return 返回与给定ID对应的SysSocialVo对象，如果未找到则返回null
+     * @param userId 用户 ID
+     * @param source 第三方平台标识
+     * @return 账号绑定列表，无绑定时返回空列表
      */
-    SysSocialVo queryById(String id);
+    List<SysSocial> listByUserIdAndSource(Long userId, String source);
 
     /**
-     * 查询社会化关系列表
+     * 查询用户的全部第三方账号绑定记录。
      *
-     * @param bo 用于过滤查询条件的SysSocialBo对象
-     * @return 返回符合条件的SysSocialVo对象列表
+     * @param userId 用户 ID
+     * @return 账号绑定列表，无绑定时返回空列表
      */
-    List<SysSocialVo> queryList(SysSocialBo bo);
+    List<SysSocial> listByUserId(Long userId);
 
     /**
-     * 根据用户ID查询社会化关系列表
+     * 按授权唯一标识查询第三方账号绑定记录。
      *
-     * @param userId 用户的唯一标识符
-     * @return 返回与给定用户ID相关联的SysSocialVo对象列表
+     * @param authId 平台标识与第三方用户唯一标识组成的授权 ID
+     * @return 账号绑定列表，无绑定时返回空列表
      */
-    List<SysSocialVo> queryListByUserId(Long userId);
+    List<SysSocial> listByAuthId(String authId);
 
     /**
-     * 新增授权关系
+     * 新增第三方账号绑定，生成的绑定记录 ID 回填到实体。
      *
-     * @param bo 包含新增授权关系信息的SysSocialBo对象
-     * @return 返回新增操作的结果，成功返回true，失败返回false
+     * @param social 第三方账号绑定信息
+     * @return 成功新增返回 true，未新增返回 false
      */
-    Boolean insertByBo(SysSocialBo bo);
+    boolean insert(SysSocial social);
 
     /**
-     * 更新社会化关系
+     * 按绑定记录 ID 更新第三方账号信息。
      *
-     * @param bo 包含更新信息的SysSocialBo对象
-     * @return 返回更新操作的结果，成功返回true，失败返回false
+     * @param social 包含绑定记录 ID 的第三方账号信息
+     * @return 成功更新返回 true，未更新返回 false
      */
-    Boolean updateByBo(SysSocialBo bo);
+    boolean updateById(SysSocial social);
 
     /**
-     * 删除社会化关系信息
+     * 按绑定记录 ID 和所属用户删除第三方账号绑定。
      *
-     * @param id 要删除的社会化关系的唯一标识符
-     * @return 返回删除操作的结果，成功返回true，失败返回false
+     * @param id 绑定记录 ID
+     * @param userId 绑定记录所属用户 ID
+     * @return 成功删除返回 true，记录不存在或不属于该用户时返回 false
      */
-    Boolean deleteWithValidById(Long id);
-
-    /**
-     * 根据认证ID查询社会化关系和用户信息
-     *
-     * @param authId 认证ID
-     * @return 返回包含SysSocial和用户信息的SysSocialVo对象列表
-     */
-    List<SysSocialVo> selectByAuthId(String authId);
-
+    boolean deleteById(Long id, Long userId);
 }

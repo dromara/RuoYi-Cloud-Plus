@@ -126,4 +126,20 @@ public class SysOperLogServiceImpl implements ISysOperLogService {
     public void cleanOperLog() {
         operLogMapper.lambda().delete();
     }
+
+    /**
+     * 按用户 ID 分页查询操作日志，按记录 ID 倒序返回。
+     *
+     * @param userId    操作用户 ID
+     * @param pageQuery 分页参数
+     * @return 该用户的操作日志分页结果
+     */
+    @Override
+    public PageResult<SysOperLogVo> selectCurrentUserOperLog(Long userId, PageQuery pageQuery) {
+        Page<SysOperLogVo> page = operLogMapper.selectVoPage(pageQuery.build(), QueryBuilder.lambda(SysOperLog.class)
+            .eq(SysOperLog::getUserId, userId)
+            .orderByDesc(SysOperLog::getOperId)
+            .build());
+        return PageResult.build(page.getRecords(), page.getTotal());
+    }
 }

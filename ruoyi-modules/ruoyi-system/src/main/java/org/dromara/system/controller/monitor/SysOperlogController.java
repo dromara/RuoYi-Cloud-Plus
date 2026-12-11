@@ -4,6 +4,7 @@ import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.lock.annotation.Lock4j;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.dromara.common.satoken.utils.LoginHelper;
 import org.dromara.common.core.domain.PageResult;
 import org.dromara.common.core.domain.R;
 import org.dromara.common.excel.utils.ExcelBuilder;
@@ -74,5 +75,16 @@ public class SysOperlogController extends BaseController {
     public R<Void> clean() {
         operLogService.cleanOperLog();
         return R.ok();
+    }
+
+    /**
+     * 分页查询当前登录用户的操作记录。
+     *
+     * @param pageQuery 分页参数，仅使用页码和每页记录数
+     * @return 当前用户的操作日志分页结果
+     */
+    @GetMapping
+    public R<PageResult<SysOperLogVo>> getInfo(PageQuery pageQuery) {
+        return R.ok(operLogService.selectCurrentUserOperLog(LoginHelper.getUserId(), pageQuery));
     }
 }

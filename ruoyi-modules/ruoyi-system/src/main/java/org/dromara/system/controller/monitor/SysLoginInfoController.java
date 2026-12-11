@@ -4,6 +4,7 @@ import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.lock.annotation.Lock4j;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.dromara.common.satoken.utils.LoginHelper;
 import org.dromara.common.core.constant.CacheNames;
 import org.dromara.common.core.domain.PageResult;
 import org.dromara.common.core.domain.R;
@@ -91,4 +92,14 @@ public class SysLoginInfoController extends BaseController {
         return R.ok();
     }
 
+    /**
+     * 分页查询当前登录账号的访问记录。
+     *
+     * @param pageQuery 分页参数，仅使用页码和每页记录数
+     * @return 当前账号的登录日志分页结果
+     */
+    @GetMapping
+    public R<PageResult<SysLoginInfoVo>> getInfo(PageQuery pageQuery) {
+        return R.ok(loginInfoService.selectCurrentUserLoginInfo(LoginHelper.getUsername(), pageQuery));
+    }
 }

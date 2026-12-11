@@ -5,6 +5,7 @@ import cn.hutool.crypto.digest.BCrypt;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.dromara.common.core.domain.R;
+import org.dromara.common.core.utils.StreamUtils;
 import org.dromara.common.core.utils.StringUtils;
 import org.dromara.common.encrypt.annotation.ApiEncrypt;
 import org.dromara.common.log.annotation.Log;
@@ -17,9 +18,13 @@ import org.dromara.system.domain.bo.SysUserBo;
 import org.dromara.system.domain.bo.SysUserProfileBo;
 import org.dromara.system.domain.vo.ProfileUserVo;
 import org.dromara.system.domain.vo.SysUserVo;
+import org.dromara.system.service.ISysSocialService;
 import org.dromara.system.service.ISysUserService;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 个人信息 业务处理
@@ -33,9 +38,12 @@ import org.springframework.web.bind.annotation.*;
 public class SysProfileController extends BaseController {
 
     private final ISysUserService userService;
+    private final ISysSocialService socialService;
 
     /**
-     * 个人信息
+     * 获取当前登录用户的个人中心信息。
+     *
+     * @return 用户信息、角色组和岗位组
      */
     @GetMapping
     public R<ProfileVo> profile() {
@@ -52,32 +60,50 @@ public class SysProfileController extends BaseController {
     }
 
     /**
-     * 修改用户信息
+     * 查询当前登录用户已绑定的第三方账号，仅返回个人中心展示和解绑所需的信息。
+     *
+     * @return 当前用户的第三方账号绑定列表，不包含授权凭据
      */
+    @GetMapping("/social")
+    public R<List<ProfileSocialVo>> social() {
+        List<ProfileSocialVo> socials = StreamUtils.toList(
+            socialService.listByUserId(LoginHelper.getUserId()),
+            social -> new ProfileSocialVo(social.getId(), social.getSource(), social.getAvatar(),
+                social.getNickName(), social.getUserName(), social.getEmail(), social.getCreateTime()));
+        return R.ok(socials);
+    }
+
+    /**
+     * 修改当前登录用户的个人资料。
+     *
+     * @param profile 个人资料参数
+     * @return 操作结果
+     */
+    @ApiEncrypt
     @RepeatSubmit
     @Log(title = "个人信息", businessType = BusinessType.UPDATE)
     @PutMapping
     public R<Void> updateProfile(@Validated @RequestBody SysUserProfileBo profile) {
         SysUserBo user = BeanUtil.toBean(profile, SysUserBo.class);
         user.setUserId(LoginHelper.getUserId());
-        String username = LoginHelper.getUsername();
         if (StringUtils.isNotEmpty(user.getPhoneNumber()) && !userService.checkPhoneUnique(user)) {
-            return R.fail("修改用户'" + username + "'失败，手机号码已存在");
+            return R.fail("该手机号已被其他账号绑定");
         }
         if (StringUtils.isNotEmpty(user.getEmail()) && !userService.checkEmailUnique(user)) {
-            return R.fail("修改用户'" + username + "'失败，邮箱账号已存在");
+            return R.fail("该邮箱已被其他账号绑定");
         }
         int rows = DataPermissionHelper.ignore(() -> userService.updateUserProfile(user));
         if (rows > 0) {
             return R.ok();
         }
-        return R.fail("修改个人信息异常，请联系管理员");
+        return R.fail("资料保存失败，请稍后重试");
     }
 
     /**
      * 重置密码
      *
      * @param bo 新旧密码
+     * @return 操作结果
      */
     @RepeatSubmit
     @ApiEncrypt
@@ -110,6 +136,22 @@ public class SysProfileController extends BaseController {
      * @param postGroup 用户所属岗位组
      */
     public record ProfileVo(ProfileUserVo user, String roleGroup, String postGroup) {
+    }
+
+    /**
+     * 个人中心第三方账号绑定信息，用于账号展示和解绑。
+     *
+     * @param id         绑定记录 ID，用于解绑
+     * @param source     第三方平台标识
+     * @param avatar     第三方头像地址，平台未提供时为空
+     * @param nickName   第三方昵称，平台未提供时为空
+     * @param userName   第三方账号名，平台未提供时为空
+     * @param email      第三方邮箱，平台未提供时为空
+     * @param createTime 绑定时间
+     * @author AprilWind
+     */
+    public record ProfileSocialVo(Long id, String source, String avatar, String nickName,
+                                  String userName, String email, LocalDateTime createTime) {
     }
 
     /**

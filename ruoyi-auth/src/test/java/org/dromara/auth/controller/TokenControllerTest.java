@@ -116,14 +116,18 @@ class TokenControllerTest {
         AuthResponse<AuthUser> response = mock(AuthResponse.class);
         when(response.ok()).thenReturn(success);
         when(response.getData()).thenReturn(user);
-        when(bindings.deleteWithValidById(9L)).thenReturn(success);
+        when(bindings.deleteById(9L, 42L)).thenReturn(success);
         when(config.selectRegisterEnabled()).thenReturn(success);
         var registration = new RegisterBody();
         try (var utils = mockStatic(SocialUtils.class)) {
             utils.when(() -> SocialUtils.loginAuth("github", "code", "state", social)).thenReturn(response);
             assertEquals(success, R.isSuccess(controller.socialCallback(request)));
         }
-        assertEquals(success, R.isSuccess(controller.unlockSocial(9L)));
+        try (var account = mockStatic(LoginHelper.class)) {
+            account.when(LoginHelper::getUserId).thenReturn(42L);
+            assertEquals(success, R.isSuccess(controller.unlockSocial(9L)));
+            verify(bindings).deleteById(9L, 42L);
+        }
         assertEquals(success, R.isSuccess(controller.register(registration)));
         assertTrue(R.isSuccess(controller.logout()));
         verify(login, times(success ? 1 : 0)).socialRegister(user);

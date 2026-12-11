@@ -7,7 +7,6 @@ import org.dromara.common.satoken.utils.LoginHelper;
 import org.dromara.system.api.domain.bo.RemoteSocialBo;
 import org.dromara.system.api.domain.vo.RemoteSocialVo;
 import org.dromara.system.api.RemoteSocialService;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
@@ -31,12 +30,18 @@ class SocialRegistrationTest {
             .token(AuthToken.builder().accessToken("test-token").build()).build();
     }
 
-    @Test
-    void alreadyBoundExternalAccountRejectsBindingBeforeAnyWrite() {
-        when(bindings.selectByAuthId("GITHUB123")).thenReturn(List.of(new RemoteSocialVo()));
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void alreadyBoundExternalAccountExplainsOwnerAndRejectsBeforeAnyWrite(boolean currentUser) {
+        var existing = new RemoteSocialVo();
+        existing.setUserId(currentUser ? 51L : 52L);
+        when(bindings.selectByAuthId("GITHUB123")).thenReturn(List.of(existing));
         try (var session = mockStatic(LoginHelper.class)) {
             session.when(LoginHelper::getUserId).thenReturn(51L);
-            assertThrows(ServiceException.class, () -> login.socialRegister(account()));
+            var error = assertThrows(ServiceException.class, () -> login.socialRegister(account()));
+            assertEquals(currentUser
+                ? "当前授权的仍是已绑定账号，请在第三方平台切换账号后重试"
+                : "该第三方账号已绑定其他用户，请使用其他账号授权", error.getMessage());
             verify(bindings).selectByAuthId("GITHUB123");
             verifyNoMoreInteractions(bindings);
         }

@@ -144,7 +144,7 @@ public class TokenController {
      */
     @DeleteMapping(value = "/unlock/{socialId}")
     public R<Void> unlockSocial(@PathVariable Long socialId) {
-        Boolean rows = remoteSocialService.deleteWithValidById(socialId);
+        boolean rows = remoteSocialService.deleteById(socialId, LoginHelper.getUserId());
         return rows ? R.ok() : R.fail("取消授权失败");
     }
 
@@ -171,4 +171,13 @@ public class TokenController {
         return R.ok();
     }
 
+    /**
+     * 查询当前已配置的第三方授权平台。
+     *
+     * @return 按配置顺序排列的平台标识列表
+     */
+    @GetMapping("/social/binding")
+    public R<List<String>> socialBinding() {
+        return R.ok(List.copyOf(socialProperties.getType().keySet()));
+    }
 }

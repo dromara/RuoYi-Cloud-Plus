@@ -45,8 +45,9 @@ public interface RemoteSocialService {
      * 删除社会化关系
      *
      * @param socialId 社会化关系ID
+     * @param userId 当前登录用户ID
      * @return 结果
      */
-    Boolean deleteWithValidById(Long socialId);
+    boolean deleteById(Long socialId, Long userId);
 
 }
