@@ -5,6 +5,7 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.io.IoUtil;
 import com.baomidou.lock.annotation.Lock4j;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.dromara.common.core.domain.PageResult;
 import org.dromara.common.core.domain.R;
@@ -52,12 +53,11 @@ public class GenController extends BaseController {
     }
 
     /**
-     * 修改代码生成业务
+     * 查询代码生成业务
      *
      * @param tableId 表ID
      * @return 表与字段信息
      */
-    @RepeatSubmit()
     @SaCheckPermission("tool:gen:query")
     @GetMapping(value = "/{tableId}")
     public R<Map<String, Object>> getInfo(@PathVariable Long tableId) {
@@ -107,7 +107,7 @@ public class GenController extends BaseController {
     @Lock4j(keys = {"#dataName"}, acquireTimeout = 10000)
     @RepeatSubmit()
     @PostMapping("/importTable")
-    public R<Void> importTableSave(String tables, String dataName) {
+    public R<Void> importTableSave(String tables, @NotBlank(message = "数据源名称不能为空") String dataName) {
         String[] tableNames = Convert.toStrArray(tables);
         // 查询表信息
         List<GenTable> tableList = genTableService.selectDbTableListByNames(tableNames, dataName);
@@ -163,6 +163,7 @@ public class GenController extends BaseController {
      *
      * @param response HTTP 响应
      * @param tableId  表ID
+     * @throws IOException 写出代码压缩包失败
      */
     @SaCheckPermission("tool:gen:code")
     @Log(title = "代码生成", businessType = BusinessType.GENCODE)
@@ -192,6 +193,7 @@ public class GenController extends BaseController {
      *
      * @param response   HTTP 响应
      * @param tableIdStr 表ID串
+     * @throws IOException 写出代码压缩包失败
      */
     @SaCheckPermission("tool:gen:code")
     @Log(title = "代码生成", businessType = BusinessType.GENCODE)
