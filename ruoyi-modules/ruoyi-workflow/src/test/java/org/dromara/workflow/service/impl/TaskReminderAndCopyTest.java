@@ -10,6 +10,8 @@ import org.dromara.warm.flow.orm.entity.FlowTask;
 import org.dromara.warm.flow.orm.entity.FlowUser;
 import org.dromara.workflow.domain.bo.FlowCopyBo;
 import org.dromara.workflow.domain.bo.FlowUrgeTaskBo;
+import cn.hutool.extra.spring.SpringUtil;
+import org.dromara.workflow.service.IFlwTaskService;
 import org.dromara.workflow.service.IFlwCommonService;
 import org.junit.jupiter.api.Test;
 
@@ -79,5 +81,18 @@ class TaskReminderAndCopyTest {
                 recipients, "/task/taskCopyList");
             verifyNoMoreInteractions(messages);
         }
+    }
+
+    @Test
+    void taskMessageLooksUpNextAssigneesWithoutReaderCheck() {
+        var taskService = mock(IFlwTaskService.class);
+        var nextTask = new FlowTask().setId(21L);
+        when(taskService.selectByInstId(7L)).thenReturn(List.of(nextTask));
+        try (var spring = mockStatic(SpringUtil.class)) {
+            spring.when(() -> SpringUtil.getBean(IFlwTaskService.class)).thenReturn(taskService);
+            new FlwCommonServiceImpl().sendMessage("请假申请", 7L, List.of("1"), null);
+        }
+        verify(taskService).selectTaskNotificationUsers(List.of(21L));
+        verify(taskService, never()).currentTaskAllUser(anyList());
     }
 }

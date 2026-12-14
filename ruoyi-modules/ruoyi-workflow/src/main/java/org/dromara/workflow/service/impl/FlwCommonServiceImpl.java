@@ -77,7 +77,7 @@ public class FlwCommonServiceImpl implements IFlwCommonService {
         if (StringUtils.isBlank(message)) {
             message = "有新的【" + flowName + "】单据已经提交至您，请您及时处理。";
         }
-        List<RemoteUserVo> userList = flwTaskService.currentTaskAllUser(StreamUtils.toList(list, FlowTask::getId));
+        List<RemoteUserVo> userList = flwTaskService.selectTaskNotificationUsers(StreamUtils.toList(list, FlowTask::getId));
         if (CollUtil.isEmpty(userList)) {
             return;
         }

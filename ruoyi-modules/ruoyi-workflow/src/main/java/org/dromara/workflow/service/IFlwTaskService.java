@@ -199,6 +199,14 @@ public interface IFlwTaskService {
     List<RemoteUserVo> currentTaskAllUser(List<Long> taskIds);
 
     /**
+     * 仅供系统发送待办通知时查询办理人，不校验上一节点办理人的读取权限。
+     *
+     * @param taskIds 待通知任务 ID
+     * @return 办理人列表
+     */
+    List<RemoteUserVo> selectTaskNotificationUsers(List<Long> taskIds);
+
+    /**
      * 按照节点编码查询节点
      *
      * @param nodeCode     节点编码
