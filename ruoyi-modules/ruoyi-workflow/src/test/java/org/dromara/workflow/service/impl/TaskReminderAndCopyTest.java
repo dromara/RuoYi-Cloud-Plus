@@ -26,7 +26,7 @@ class TaskReminderAndCopyTest {
     private final RemoteUserService users = mock(RemoteUserService.class);
     private final IFlwCommonService messages = mock(IFlwCommonService.class);
     private final FlwTaskServiceImpl service = new FlwTaskServiceImpl(tasks, null, null, null, null, null, null,
-            null, null, null, null, null, messages, null);
+            null, null, null, null, null, null, messages, null);
 
     @org.junit.jupiter.api.BeforeEach
     void injectUserService() {

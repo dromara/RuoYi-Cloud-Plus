@@ -102,7 +102,7 @@ public class FlwCommonServiceImpl implements IFlwCommonService {
         if (status == null || CollUtil.isEmpty(messageType) || CollUtil.isEmpty(userList)) {
             return;
         }
-        String message = "您发起的【" + flowName + "】单据审批已" + status.getDesc() + "。";
+        String message = "您发起的【" + flowName + "】单据审批" + status.getDesc() + "。";
         sendMessage(messageType, message, DEFAULT_SUBJECT, userList, PATH_MY_DOCUMENT);
     }
 

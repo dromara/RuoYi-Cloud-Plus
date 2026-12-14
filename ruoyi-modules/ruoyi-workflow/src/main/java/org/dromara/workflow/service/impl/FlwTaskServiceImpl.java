@@ -49,6 +49,7 @@ import org.dromara.workflow.api.domain.RemoteStartProcessReturn;
 import org.dromara.workflow.common.ConditionalOnEnable;
 import org.dromara.workflow.common.enums.MessageTypeEnum;
 import org.dromara.workflow.common.enums.TaskAssigneeType;
+import org.dromara.workflow.domain.FlowInstanceBizExt;
 import org.dromara.workflow.domain.bo.*;
 import org.dromara.workflow.domain.context.CompleteTaskContext;
 import org.dromara.workflow.domain.context.StartProcessContext;
@@ -99,6 +100,7 @@ public class FlwTaskServiceImpl implements IFlwTaskService {
     private final FlwTaskMapper flwTaskMapper;
     private final FlwHisTaskMapper flwHisTaskMapper;
     private final FlwUserMapper flwUserMapper;
+    private final FlwInstanceBizExtMapper instanceBizExtMapper;
     private final FlwCategoryMapper flwCategoryMapper;
     private final FlowNodeMapper flowNodeMapper;
     private final IFlwCommonService flwCommonService;
@@ -490,6 +492,15 @@ public class FlwTaskServiceImpl implements IFlwTaskService {
         flowTaskVo.setFlowCode(definition.getFlowCode());
         flowTaskVo.setFlowName(definition.getFlowName());
         flowTaskVo.setBusinessId(instance.getBusinessId());
+        // 后续节点的任务创建人可能是上一节点审批人，申请人始终取流程发起人。
+        flowTaskVo.setCreateBy(instance.getCreateBy());
+        FlowInstanceBizExt bizExt = instanceBizExtMapper.lambda()
+            .eq(FlowInstanceBizExt::getInstanceId, instance.getId())
+            .one();
+        if (bizExt != null) {
+            flowTaskVo.setBusinessCode(bizExt.getBusinessCode());
+            flowTaskVo.setBusinessTitle(bizExt.getBusinessTitle());
+        }
         FlowNode flowNode = this.getByNodeCode(flowTaskVo.getNodeCode(), instance.getDefinitionId());
         if (ObjectUtil.isNull(flowNode)) {
             throw new NullPointerException("当前【" + flowTaskVo.getNodeCode() + "】节点编码不存在");

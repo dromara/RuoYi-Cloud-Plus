@@ -19,7 +19,7 @@ class WorkflowTaskListTest {
         FlwHisTaskMapper history = mock(FlwHisTaskMapper.class);
         FlwCategoryMapper categories = mock(FlwCategoryMapper.class);
         var service = new FlwTaskServiceImpl(null, null, null, null, null, null, null,
-            tasks, history, null, categories, null, null, null);
+            tasks, history, null, null, categories, null, null, null);
         var request = new FlowTaskBo();
         request.setCategory("3");
         var page = new PageQuery(2, 4);

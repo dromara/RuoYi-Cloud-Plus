@@ -286,7 +286,7 @@ class WorkflowEngineIntegrationTest {
         interceptor.afterPropertiesSet();
         var advisor = new LockAnnotationAdvisor(interceptor, 0);
         advisor.setBeanFactory(context);
-        var target = new FlwTaskServiceImpl(null,null,null,null,null,null,null,null,null,null,null,null,null,null);
+        var target = new FlwTaskServiceImpl(null,null,null,null,null,null,null,null,null,null, null,null,null,null,null);
         var proxy = new ProxyFactory(target);
         proxy.setProxyTargetClass(true);
         proxy.addAdvisor(advisor);

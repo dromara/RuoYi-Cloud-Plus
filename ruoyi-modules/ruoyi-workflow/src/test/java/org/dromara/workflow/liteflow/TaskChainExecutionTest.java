@@ -83,7 +83,7 @@ class TaskChainExecutionTest {
             engine.when(FlowEngine::insService).thenReturn(instances);
             engine.when(FlowEngine::defService).thenReturn(definitions);
             var service = new FlwTaskServiceImpl(tasks, instances, definitions, null, null, taskMapper, null,
-            null, null, null, null, nodeMapper, messages, null);
+            null, null, null, org.mockito.Mockito.mock(org.dromara.workflow.mapper.FlwInstanceBizExtMapper.class, org.mockito.Mockito.RETURNS_DEEP_STUBS), null, nodeMapper, messages, null);
         org.springframework.test.util.ReflectionTestUtils.setField(service, "remoteUserService", users);
 
             var instance = spy(new FlowInstance().setBusinessId("A").setFlowStatus("draft").setId(31L));

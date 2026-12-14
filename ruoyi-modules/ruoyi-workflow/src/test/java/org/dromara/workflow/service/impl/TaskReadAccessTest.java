@@ -25,7 +25,7 @@ class TaskReadAccessTest {
         var relations = mock(UserService.class);
         var users = mock(org.dromara.system.api.RemoteUserService.class);
         var service = new FlwTaskServiceImpl(tasks, instances, null, history, null, null, null,
-            null, null, null, null, null, null, null);
+            null, null, null, null, null, null, null, null);
         org.springframework.test.util.ReflectionTestUtils.setField(service, "remoteUserService", users);
 
         FlowTask task = new FlowTask().setInstanceId(7L);
@@ -66,7 +66,7 @@ class TaskReadAccessTest {
         var relations = mock(UserService.class);
         var users = mock(org.dromara.system.api.RemoteUserService.class);
         var service = new FlwTaskServiceImpl(null, null, null, null, null, null, null, null,
-            null, null, null, null, null, null);
+            null, null, null, null, null, null, null);
         org.springframework.test.util.ReflectionTestUtils.setField(service, "remoteUserService", users);
         when(relations.getByAssociateds(List.of(12L))).thenReturn(List.of(new FlowUser().setProcessedBy("9")));
         try (var engine = mockStatic(FlowEngine.class); var login = mockStatic(LoginHelper.class)) {
