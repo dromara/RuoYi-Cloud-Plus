@@ -24,6 +24,7 @@ import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@org.springframework.test.context.junit.jupiter.SpringJUnitConfig({cn.hutool.extra.spring.SpringUtil.class, com.baomidou.mybatisplus.core.incrementer.DefaultIdentifierGenerator.class})
 class WorkflowServiceImplEventTest {
 
     private final WorkflowServiceImpl service = new WorkflowServiceImpl(null, null, null);

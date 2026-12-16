@@ -6,6 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.dromara.common.core.exception.ServiceException;
 import org.dromara.system.api.RemoteDeptService;
 import org.dromara.workflow.common.ConditionalOnEnable;
+import org.dromara.warm.plugin.modes.sb.annotation.FlowExpressionBean;
 import org.springframework.stereotype.Component;
 
 /**
@@ -20,6 +21,7 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @Component
 @RequiredArgsConstructor
+@FlowExpressionBean
 public class SpelRuleComponent {
 
     private final RemoteDeptService deptService;
