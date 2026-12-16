@@ -1,6 +1,5 @@
 package org.dromara.system.domain.bo;
 
-import io.github.linpeilie.annotations.AutoMapper;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
@@ -19,7 +18,6 @@ import java.util.Map;
  */
 
 @Data
-@AutoMapper(target = SysNotice.class, reverseConvertGenerate = false)
 public class SysNoticeBo implements Serializable {
 
     @Serial

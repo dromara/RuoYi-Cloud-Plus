@@ -22,20 +22,14 @@ class RemoteResourceServiceTest {
         var oss = mock(ISysOssService.class);
         var stored = new org.dromara.resource.domain.vo.SysOssVo();
         stored.setOssId(9L);
-        var file = new org.dromara.resource.api.domain.RemoteFile();
-        file.setOssId(9L);
+        stored.setFileName("object-key");
         when(oss.listByIds(List.of(9L, 7L))).thenReturn(List.of(stored));
-        try (var beans = mockStatic(cn.hutool.extra.spring.SpringUtil.class)) {
-            var converter = mock(io.github.linpeilie.Converter.class);
-            beans.when(() -> cn.hutool.extra.spring.SpringUtil.getBean(io.github.linpeilie.Converter.class)).thenReturn(converter);
-            org.dromara.common.core.utils.MapstructUtils.convert(List.of(), org.dromara.resource.api.domain.RemoteFile.class);
-            try (var mapping = mockStatic(org.dromara.common.core.utils.MapstructUtils.class)) {
-                mapping.when(() -> org.dromara.common.core.utils.MapstructUtils.convert(List.of(stored),
-                    org.dromara.resource.api.domain.RemoteFile.class)).thenReturn(List.of(file));
-                assertEquals(List.of(file), new RemoteFileServiceImpl(oss).selectByIds("9,7"));
-                verify(oss).listByIds(List.of(9L, 7L));
-            }
-        }
+
+        var files = new RemoteFileServiceImpl(oss).selectByIds("9,7");
+
+        assertEquals(9L, files.getFirst().getOssId());
+        assertEquals("object-key", files.getFirst().getName());
+        verify(oss).listByIds(List.of(9L, 7L));
     }
 
     @Test

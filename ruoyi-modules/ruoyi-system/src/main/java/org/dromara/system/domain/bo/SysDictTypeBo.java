@@ -1,6 +1,5 @@
 package org.dromara.system.domain.bo;
 
-import io.github.linpeilie.annotations.AutoMapper;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -20,7 +19,6 @@ import java.util.Map;
  */
 
 @Data
-@AutoMapper(target = SysDictType.class, reverseConvertGenerate = false)
 public class SysDictTypeBo implements Serializable {
 
     @Serial

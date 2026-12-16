@@ -1,10 +1,7 @@
 package org.dromara.system.domain.bo;
 
-import io.github.linpeilie.annotations.AutoMapper;
-import io.github.linpeilie.annotations.AutoMappers;
 import lombok.Data;
 import org.dromara.common.log.event.OperLogEvent;
-import org.dromara.system.domain.SysOperLog;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -18,10 +15,6 @@ import java.util.Map;
  */
 
 @Data
-@AutoMappers({
-    @AutoMapper(target = SysOperLog.class, reverseConvertGenerate = false),
-    @AutoMapper(target = OperLogEvent.class)
-})
 public class SysOperLogBo {
 
     /**

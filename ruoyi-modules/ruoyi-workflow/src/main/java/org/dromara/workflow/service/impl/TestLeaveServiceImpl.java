@@ -11,7 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.dromara.common.core.domain.PageResult;
 import org.dromara.common.core.enums.BusinessStatusEnum;
 import org.dromara.common.core.exception.ServiceException;
-import org.dromara.common.core.utils.MapstructUtils;
+import org.dromara.common.core.utils.CopyUtils;
 import org.dromara.common.core.utils.StreamUtils;
 import org.dromara.common.core.utils.StringUtils;
 import org.dromara.common.mybatis.core.domain.BaseEntity;
@@ -126,7 +126,7 @@ public class TestLeaveServiceImpl implements ITestLeaveService {
         // 截止日期也算一天
         bo.setLeaveDays((int) day + 1);
         bo.setApplyCode(System.currentTimeMillis() + StrUtil.EMPTY);
-        TestLeave add = MapstructUtils.convert(bo, TestLeave.class);
+        TestLeave add = CopyUtils.copy(bo, TestLeave.class);
         if (StringUtils.isBlank(add.getStatus())) {
             add.setStatus(BusinessStatusEnum.DRAFT.getStatus());
         }
@@ -134,7 +134,7 @@ public class TestLeaveServiceImpl implements ITestLeaveService {
         if (flag) {
             bo.setId(add.getId());
         }
-        return MapstructUtils.convert(add, TestLeaveVo.class);
+        return CopyUtils.copy(add, TestLeaveVo.class);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -146,7 +146,7 @@ public class TestLeaveServiceImpl implements ITestLeaveService {
         if (ObjectUtil.isNull(bo.getId())) {
             bo.setApplyCode(System.currentTimeMillis() + StrUtil.EMPTY);
         }
-        TestLeave leave = MapstructUtils.convert(bo, TestLeave.class);
+        TestLeave leave = CopyUtils.copy(bo, TestLeave.class);
         if (!leaveMapper.insertOrUpdate(leave)) {
             throw new ServiceException("请假单保存失败");
         }
@@ -165,7 +165,7 @@ public class TestLeaveServiceImpl implements ITestLeaveService {
         if (!flag1) {
             throw new ServiceException("流程发起异常");
         }
-        return MapstructUtils.convert(leave, TestLeaveVo.class);
+        return CopyUtils.copy(leave, TestLeaveVo.class);
     }
 
     /**
@@ -173,9 +173,9 @@ public class TestLeaveServiceImpl implements ITestLeaveService {
      */
     @Override
     public TestLeaveVo updateByBo(TestLeaveBo bo) {
-        TestLeave update = MapstructUtils.convert(bo, TestLeave.class);
+        TestLeave update = CopyUtils.copy(bo, TestLeave.class);
         leaveMapper.updateById(update);
-        return MapstructUtils.convert(update, TestLeaveVo.class);
+        return CopyUtils.copy(update, TestLeaveVo.class);
     }
 
     /**

@@ -283,7 +283,7 @@ public class SysUserServiceImpl implements ISysUserService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertUser(SysUserBo user) {
-        SysUser sysUser = MapstructUtils.convert(user, SysUser.class);
+        SysUser sysUser = CopyUtils.copy(user, SysUser.class);
         // 新增用户信息
         int rows = userMapper.insert(sysUser);
         if (rows == 0) {
@@ -307,7 +307,7 @@ public class SysUserServiceImpl implements ISysUserService {
     public boolean registerUser(SysUserBo user) {
         user.setCreateBy(0L);
         user.setUpdateBy(0L);
-        SysUser sysUser = MapstructUtils.convert(user, SysUser.class);
+        SysUser sysUser = CopyUtils.copy(user, SysUser.class);
         return userMapper.insert(sysUser) > 0;
     }
 
@@ -325,7 +325,7 @@ public class SysUserServiceImpl implements ISysUserService {
         insertUserRole(user, true);
         // 新增用户与岗位管理
         insertUserPost(user, true);
-        SysUser sysUser = MapstructUtils.convert(user, SysUser.class);
+        SysUser sysUser = CopyUtils.copy(user, SysUser.class);
         // 防止错误更新后导致的数据误删除
         int flag = userMapper.updateById(sysUser);
         if (flag < 1) {

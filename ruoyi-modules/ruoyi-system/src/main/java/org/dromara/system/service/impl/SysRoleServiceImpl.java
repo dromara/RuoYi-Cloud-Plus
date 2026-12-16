@@ -12,7 +12,7 @@ import org.dromara.common.core.constant.CacheNames;
 import org.dromara.common.core.constant.SystemConstants;
 import org.dromara.common.core.domain.PageResult;
 import org.dromara.common.core.exception.ServiceException;
-import org.dromara.common.core.utils.MapstructUtils;
+import org.dromara.common.core.utils.CopyUtils;
 import org.dromara.common.core.utils.SpringUtils;
 import org.dromara.common.core.utils.StreamUtils;
 import org.dromara.common.core.utils.StringUtils;
@@ -293,7 +293,7 @@ public class SysRoleServiceImpl implements ISysRoleService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertRole(SysRoleBo bo) {
-        SysRole role = MapstructUtils.convert(bo, SysRole.class);
+        SysRole role = CopyUtils.copy(bo, SysRole.class);
         // 新增角色信息
         if (roleMapper.insert(role) == 0) {
             return 0;
@@ -311,7 +311,7 @@ public class SysRoleServiceImpl implements ISysRoleService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateRoleBaseInfo(SysRoleBo bo) {
-        SysRole role = MapstructUtils.convert(bo, SysRole.class);
+        SysRole role = CopyUtils.copy(bo, SysRole.class);
 
         if (SystemConstants.DISABLE.equals(role.getStatus()) && this.countUserRoleByRoleId(role.getRoleId()) > 0) {
             throw new ServiceException("角色已分配，不能禁用!");
@@ -330,7 +330,7 @@ public class SysRoleServiceImpl implements ISysRoleService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateRolePermission(SysRoleBo bo) {
-        SysRole role = MapstructUtils.convert(bo, SysRole.class);
+        SysRole role = CopyUtils.copy(bo, SysRole.class);
         // 更新权限相关配置字段（数据范围、树联动）。
         if (roleMapper.updateById(role) == 0) {
             return 0;

@@ -2,7 +2,7 @@ package org.dromara.system.dubbo;
 
 import lombok.RequiredArgsConstructor;
 import org.apache.dubbo.config.annotation.DubboService;
-import org.dromara.common.core.utils.MapstructUtils;
+import org.dromara.common.core.utils.CopyUtils;
 import org.dromara.system.api.RemoteClientService;
 import org.dromara.system.api.domain.vo.RemoteClientVo;
 import org.dromara.system.domain.vo.SysClientVo;
@@ -29,7 +29,7 @@ public class RemoteClientServiceImpl implements RemoteClientService {
     @Override
     public RemoteClientVo queryByClientId(String clientId) {
         SysClientVo vo = sysClientService.queryByClientId(clientId);
-        return MapstructUtils.convert(vo, RemoteClientVo.class);
+        return CopyUtils.copy(vo, RemoteClientVo.class);
     }
 
 }

@@ -2,7 +2,7 @@ package org.dromara.system.service.impl;
 
 import cn.hutool.extra.spring.SpringUtil;
 import org.dromara.common.core.exception.ServiceException;
-import org.dromara.common.core.utils.MapstructUtils;
+import org.dromara.common.core.utils.CopyUtils;
 import org.dromara.system.domain.SysMenu;
 import org.dromara.system.domain.bo.SysMenuBo;
 import org.dromara.system.mapper.SysMenuMapper;
@@ -68,8 +68,8 @@ class SysMenuHierarchyTest {
         var entity = new SysMenu();
         entity.setMenuId(bo.getMenuId());
         entity.setParentId(parentId);
-        try (var spring = mockStatic(SpringUtil.class); var mapping = mockStatic(MapstructUtils.class)) {
-            mapping.when(() -> MapstructUtils.convert(bo, SysMenu.class)).thenReturn(entity);
+        try (var spring = mockStatic(SpringUtil.class); var mapping = mockStatic(CopyUtils.class)) {
+            mapping.when(() -> CopyUtils.copy(bo, SysMenu.class)).thenReturn(entity);
             return create ? service.insertMenu(bo) : service.updateMenu(bo);
         }
     }

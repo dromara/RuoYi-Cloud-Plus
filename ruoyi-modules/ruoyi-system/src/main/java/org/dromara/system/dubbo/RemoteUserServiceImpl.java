@@ -10,7 +10,7 @@ import org.dromara.common.core.constant.SystemConstants;
 import org.dromara.common.core.enums.UserStatus;
 import org.dromara.common.core.exception.ServiceException;
 import org.dromara.common.core.exception.user.UserException;
-import org.dromara.common.core.utils.MapstructUtils;
+import org.dromara.common.core.utils.CopyUtils;
 import org.dromara.common.core.utils.StreamUtils;
 import org.dromara.common.core.utils.StringUtils;
 import org.dromara.common.core.utils.ThreadUtils;
@@ -167,7 +167,9 @@ public class RemoteUserServiceImpl implements RemoteUserService {
      */
     @Override
     public Boolean registerUserInfo(RemoteUserBo remoteUserBo) throws UserException, ServiceException {
-        SysUserBo sysUserBo = MapstructUtils.convert(remoteUserBo, SysUserBo.class);
+        SysUserBo sysUserBo = CopyUtils.copy(remoteUserBo, SysUserBo.class);
+        sysUserBo.setRoleIds(null);
+        sysUserBo.setPostIds(null);
         String username = sysUserBo.getUserName();
         if (!("true".equals(configService.selectConfigByKey("sys.account.registerUser")))) {
             throw new ServiceException("当前系统没有开启注册功能");
@@ -305,7 +307,7 @@ public class RemoteUserServiceImpl implements RemoteUserService {
             .eq(SysUser::getStatus, SystemConstants.NORMAL)
             .in(SysUser::getUserId, userIds)
             .voList();
-        return MapstructUtils.convert(list, RemoteUserVo.class);
+        return CopyUtils.copy(list, RemoteUserVo.class);
     }
 
     /**

@@ -259,7 +259,7 @@ public class SysOssServiceImpl implements ISysOssService {
         oss.setService(configKey);
         oss.setExt1(JsonUtils.toJsonString(ext1));
         ossMapper.insert(oss);
-        SysOssVo sysOssVo = MapstructUtils.convert(oss, SysOssVo.class);
+        SysOssVo sysOssVo = CopyUtils.copy(oss, SysOssVo.class);
         return this.matchingUrl(sysOssVo);
     }
 

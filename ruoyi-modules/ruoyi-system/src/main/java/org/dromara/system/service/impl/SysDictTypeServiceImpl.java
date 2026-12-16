@@ -8,7 +8,7 @@ import org.dromara.common.core.constant.CacheNames;
 import org.dromara.common.core.domain.PageResult;
 import org.dromara.common.core.exception.ServiceException;
 import org.dromara.common.core.utils.StringUtils;
-import org.dromara.common.core.utils.MapstructUtils;
+import org.dromara.common.core.utils.CopyUtils;
 import org.dromara.common.mybatis.core.page.PageQuery;
 import org.dromara.common.mybatis.core.query.QueryBuilder;
 import org.dromara.common.redis.utils.CacheUtils;
@@ -169,7 +169,7 @@ public class SysDictTypeServiceImpl implements ISysDictTypeService {
     @CachePut(cacheNames = CacheNames.SYS_DICT, key = "#bo.dictType")
     @Override
     public List<SysDictDataVo> insertDictType(SysDictTypeBo bo) {
-        SysDictType dict = MapstructUtils.convert(bo, SysDictType.class);
+        SysDictType dict = CopyUtils.copy(bo, SysDictType.class);
         int row = dictTypeMapper.insert(dict);
         if (row > 0) {
             CacheUtils.evict(CacheNames.SYS_DICT_TYPE, dict.getDictType());
@@ -189,7 +189,7 @@ public class SysDictTypeServiceImpl implements ISysDictTypeService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public List<SysDictDataVo> updateDictType(SysDictTypeBo bo) {
-        SysDictType dict = MapstructUtils.convert(bo, SysDictType.class);
+        SysDictType dict = CopyUtils.copy(bo, SysDictType.class);
         SysDictType oldDict = dictTypeMapper.selectById(dict.getDictId());
         if (oldDict == null) {
             throw new ServiceException("字典类型不存在，无法修改");

@@ -1,6 +1,5 @@
 package org.dromara.system;
-
-import io.github.linpeilie.Converter;
+import org.dromara.common.core.utils.CopyUtils;
 import org.dromara.system.domain.*;
 import org.dromara.system.domain.bo.*;
 import org.dromara.system.domain.vo.*;
@@ -49,23 +48,23 @@ class SystemMappingContractTest {
     @MethodSource("records")
     void businessFieldsSurviveCreateUpdateAndViewConversion(Class<?> requestType, Class<?> entityType,
             Class<?> viewType, Map<String, Object> fields) throws Exception {
-        var converter = new Converter();
+
         Object request = requestType.getConstructor().newInstance();
         new BeanWrapperImpl(request).setPropertyValues(fields);
-        Object entity = converter.convert(request, entityType);
+        Object entity = CopyUtils.copy(request, entityType);
         assertFields(entity, fields);
-        Object view = converter.convert(entity, viewType);
+        Object view = CopyUtils.copy(entity, viewType);
         assertFields(view, fields);
-        assertFields(converter.convert(view, entityType), fields);
+        assertFields(CopyUtils.copy(view, entityType), fields);
 
         Object saved = entityType.getConstructor().newInstance();
-        assertSame(saved, converter.convert(request, saved));
+        assertSame(saved, CopyUtils.copy(request, saved));
         assertFields(saved, fields);
         Object refreshed = viewType.getConstructor().newInstance();
-        assertSame(refreshed, converter.convert(saved, refreshed));
+        assertSame(refreshed, CopyUtils.copy(saved, refreshed));
         assertFields(refreshed, fields);
         Object restored = entityType.getConstructor().newInstance();
-        assertSame(restored, converter.convert(refreshed, restored));
+        assertSame(restored, CopyUtils.copy(refreshed, restored));
         assertFields(restored, fields);
     }
 

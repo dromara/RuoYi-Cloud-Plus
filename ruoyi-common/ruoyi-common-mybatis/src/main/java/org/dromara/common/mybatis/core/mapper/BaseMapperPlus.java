@@ -15,7 +15,7 @@ import com.baomidou.mybatisplus.extension.toolkit.ChainWrappers;
 import com.baomidou.mybatisplus.extension.toolkit.Db;
 import org.apache.ibatis.logging.Log;
 import org.apache.ibatis.logging.LogFactory;
-import org.dromara.common.core.utils.MapstructUtils;
+import org.dromara.common.core.utils.CopyUtils;
 import org.dromara.common.core.utils.SpringUtils;
 import org.dromara.common.core.utils.StreamUtils;
 
@@ -208,7 +208,7 @@ public interface BaseMapperPlus<T, V> extends BaseMapper<T> {
         if (ObjectUtil.isNull(obj)) {
             return null;
         }
-        return MapstructUtils.convert(obj, voClass);
+        return CopyUtils.copy(obj, voClass);
     }
 
     /**
@@ -234,7 +234,7 @@ public interface BaseMapperPlus<T, V> extends BaseMapper<T> {
         if (CollUtil.isEmpty(list)) {
             return CollUtil.newArrayList();
         }
-        return MapstructUtils.convert(list, voClass);
+        return CopyUtils.copy(list, voClass);
     }
 
     /**
@@ -260,7 +260,7 @@ public interface BaseMapperPlus<T, V> extends BaseMapper<T> {
         if (CollUtil.isEmpty(list)) {
             return CollUtil.newArrayList();
         }
-        return MapstructUtils.convert(list, voClass);
+        return CopyUtils.copy(list, voClass);
     }
 
     /**
@@ -310,7 +310,7 @@ public interface BaseMapperPlus<T, V> extends BaseMapper<T> {
         if (ObjectUtil.isNull(obj)) {
             return null;
         }
-        return MapstructUtils.convert(obj, voClass);
+        return CopyUtils.copy(obj, voClass);
     }
 
     /**
@@ -345,7 +345,7 @@ public interface BaseMapperPlus<T, V> extends BaseMapper<T> {
         if (CollUtil.isEmpty(list)) {
             return CollUtil.newArrayList();
         }
-        return MapstructUtils.convert(list, voClass);
+        return CopyUtils.copy(list, voClass);
     }
 
     /**
@@ -377,7 +377,7 @@ public interface BaseMapperPlus<T, V> extends BaseMapper<T> {
         if (CollUtil.isEmpty(list)) {
             return (P) voPage;
         }
-        voPage.setRecords(MapstructUtils.convert(list, voClass));
+        voPage.setRecords(CopyUtils.copy(list, voClass));
         return (P) voPage;
     }
 

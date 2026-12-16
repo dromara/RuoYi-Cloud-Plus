@@ -31,8 +31,8 @@ class RoleAssignmentRulesTest {
         doReturn(assigned ? 1L : 0L).when(svc).countUserRoleByRoleId(8L);
         when(roles.updateById(role)).thenReturn(1);
         try (var beans = mockStatic(cn.hutool.extra.spring.SpringUtil.class);
-             var mapping = mockStatic(org.dromara.common.core.utils.MapstructUtils.class)) {
-            mapping.when(() -> org.dromara.common.core.utils.MapstructUtils.convert(request, org.dromara.system.domain.SysRole.class))
+             var mapping = mockStatic(org.dromara.common.core.utils.CopyUtils.class)) {
+            mapping.when(() -> org.dromara.common.core.utils.CopyUtils.copy(request, org.dromara.system.domain.SysRole.class))
                 .thenReturn(role);
             if (assigned) {
                 assertThrows(ServiceException.class, () -> svc.updateRoleBaseInfo(request));

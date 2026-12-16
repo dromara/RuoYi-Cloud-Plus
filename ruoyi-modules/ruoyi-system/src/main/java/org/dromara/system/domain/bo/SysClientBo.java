@@ -1,6 +1,5 @@
 package org.dromara.system.domain.bo;
 
-import io.github.linpeilie.annotations.AutoMapper;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -20,7 +19,6 @@ import java.util.Map;
  * @author Michelle.Chung
  */
 @Data
-@AutoMapper(target = SysClient.class, reverseConvertGenerate = false)
 public class SysClientBo implements Serializable {
 
     @Serial

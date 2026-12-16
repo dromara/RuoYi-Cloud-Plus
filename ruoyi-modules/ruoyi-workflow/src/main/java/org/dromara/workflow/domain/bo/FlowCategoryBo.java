@@ -1,6 +1,5 @@
 package org.dromara.workflow.domain.bo;
 
-import io.github.linpeilie.annotations.AutoMapper;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -20,7 +19,6 @@ import java.util.Map;
  * @date 2023-06-27
  */
 @Data
-@AutoMapper(target = FlowCategory.class, reverseConvertGenerate = false)
 public class FlowCategoryBo implements Serializable {
 
     @Serial

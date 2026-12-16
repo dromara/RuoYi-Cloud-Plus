@@ -1,7 +1,6 @@
 package org.dromara.system.domain.bo;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.linpeilie.annotations.AutoMapper;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -24,7 +23,6 @@ import java.util.Map;
  */
 
 @Data
-@AutoMapper(target = SysMenu.class, reverseConvertGenerate = false)
 public class SysMenuBo implements Serializable {
 
     @Serial

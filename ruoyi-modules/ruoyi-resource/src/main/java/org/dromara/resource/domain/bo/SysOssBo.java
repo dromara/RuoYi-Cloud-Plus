@@ -1,6 +1,5 @@
 package org.dromara.resource.domain.bo;
 
-import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 import org.dromara.resource.domain.SysOss;
 
@@ -15,7 +14,6 @@ import java.util.Map;
  * @author Lion Li
  */
 @Data
-@AutoMapper(target = SysOss.class, reverseConvertGenerate = false)
 public class SysOssBo implements Serializable {
 
     @Serial

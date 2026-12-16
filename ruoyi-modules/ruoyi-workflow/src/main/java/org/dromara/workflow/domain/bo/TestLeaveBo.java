@@ -1,7 +1,6 @@
 package org.dromara.workflow.domain.bo;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import io.github.linpeilie.annotations.AutoMapper;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -23,7 +22,6 @@ import java.util.Map;
  * @date 2023-07-21
  */
 @Data
-@AutoMapper(target = TestLeave.class, reverseConvertGenerate = false)
 public class TestLeaveBo implements Serializable {
 
     @Serial

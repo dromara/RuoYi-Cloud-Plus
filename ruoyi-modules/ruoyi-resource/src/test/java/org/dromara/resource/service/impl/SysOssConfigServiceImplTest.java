@@ -8,7 +8,7 @@ import org.dromara.resource.listener.OssConfigChangeListener;
 import org.mockito.ArgumentCaptor;
 import org.redisson.api.RedissonClient;
 import org.dromara.common.core.exception.ServiceException;
-import org.dromara.common.core.utils.MapstructUtils;
+import org.dromara.common.core.utils.CopyUtils;
 import org.dromara.common.core.utils.SpringUtils;
 import org.dromara.resource.domain.SysOssConfig;
 import org.dromara.resource.domain.bo.SysOssConfigBo;
@@ -34,14 +34,12 @@ class SysOssConfigServiceImplTest {
         when(mapper.selectById(42L)).thenReturn(persisted);
         var context = mock(ApplicationContext.class);
         try (var beans = mockStatic(SpringUtil.class)) {
-            beans.when(() -> SpringUtil.getBean(io.github.linpeilie.Converter.class))
-                .thenReturn(mock(io.github.linpeilie.Converter.class));
             beans.when(() -> SpringUtil.getBean(tools.jackson.databind.json.JsonMapper.class))
                 .thenReturn(tools.jackson.databind.json.JsonMapper.builder().build());
-            MapstructUtils.convert((SysOssConfigBo) null, SysOssConfig.class);
+            CopyUtils.copy((SysOssConfigBo) null, SysOssConfig.class);
             org.dromara.common.json.utils.JsonUtils.getJsonMapper();
-            try (var mapping = mockStatic(MapstructUtils.class); var spring = mockStatic(SpringUtils.class)) {
-                mapping.when(() -> MapstructUtils.convert(input, SysOssConfig.class)).thenReturn(row);
+            try (var mapping = mockStatic(CopyUtils.class); var spring = mockStatic(SpringUtils.class)) {
+                mapping.when(() -> CopyUtils.copy(input, SysOssConfig.class)).thenReturn(row);
                 spring.when(SpringUtils::context).thenReturn(context);
                 var service = new SysOssConfigServiceImpl(mapper);
 
@@ -67,9 +65,9 @@ class SysOssConfigServiceImplTest {
         when(mapper.updateById(target)).thenReturn(1);
         var bo = new SysOssConfigBo();
         var context = mock(ApplicationContext.class);
-        try (var beans = mockStatic(SpringUtil.class); var mapping = mockStatic(MapstructUtils.class);
+        try (var beans = mockStatic(SpringUtil.class); var mapping = mockStatic(CopyUtils.class);
              var spring = mockStatic(SpringUtils.class)) {
-            mapping.when(() -> MapstructUtils.convert(bo, SysOssConfig.class)).thenReturn(target);
+            mapping.when(() -> CopyUtils.copy(bo, SysOssConfig.class)).thenReturn(target);
             spring.when(SpringUtils::context).thenReturn(context);
             org.junit.jupiter.api.Assertions.assertEquals(3, new SysOssConfigServiceImpl(mapper).updateOssConfigStatus(bo));
             verify(context).publishEvent(OssConfigChangeEvent.useDefault("archive"));
@@ -94,9 +92,9 @@ class SysOssConfigServiceImplTest {
         var client = mock(RedissonClient.class, RETURNS_DEEP_STUBS);
         var bucket = client.getBucket(OssConstant.DEFAULT_CONFIG_KEY);
         try (var beans = mockStatic(SpringUtil.class); var spring = mockStatic(SpringUtils.class);
-             var mapping = mockStatic(MapstructUtils.class); var redis = mockStatic(RedisUtils.class)) {
+             var mapping = mockStatic(CopyUtils.class); var redis = mockStatic(RedisUtils.class)) {
             spring.when(SpringUtils::context).thenReturn(context);
-            mapping.when(() -> MapstructUtils.convert(bo, SysOssConfig.class)).thenReturn(target);
+            mapping.when(() -> CopyUtils.copy(bo, SysOssConfig.class)).thenReturn(target);
             redis.when(RedisUtils::getClient).thenReturn(client);
             new SysOssConfigServiceImpl(mapper).updateOssConfigStatus(bo);
             var event = ArgumentCaptor.forClass(OssConfigChangeEvent.class);
@@ -126,9 +124,9 @@ class SysOssConfigServiceImplTest {
         bo.setConfigKey("missing");
         var context = mock(ApplicationContext.class);
         try (var beans = mockStatic(SpringUtil.class); var spring = mockStatic(SpringUtils.class);
-             var mapping = mockStatic(MapstructUtils.class)) {
+             var mapping = mockStatic(CopyUtils.class)) {
             spring.when(SpringUtils::context).thenReturn(context);
-            mapping.when(() -> MapstructUtils.convert(bo, SysOssConfig.class)).thenReturn(target);
+            mapping.when(() -> CopyUtils.copy(bo, SysOssConfig.class)).thenReturn(target);
             assertThrows(ServiceException.class, () -> new SysOssConfigServiceImpl(mapper).updateOssConfigStatus(bo));
             verifyNoInteractions(context);
         }

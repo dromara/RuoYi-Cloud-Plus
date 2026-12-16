@@ -1,6 +1,5 @@
 package org.dromara.resource.domain.bo;
 
-import io.github.linpeilie.annotations.AutoMapper;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -22,7 +21,6 @@ import java.util.Map;
  * @date 2021-08-13
  */
 @Data
-@AutoMapper(target = SysOssConfig.class, reverseConvertGenerate = false)
 public class SysOssConfigBo implements Serializable {
 
     @Serial

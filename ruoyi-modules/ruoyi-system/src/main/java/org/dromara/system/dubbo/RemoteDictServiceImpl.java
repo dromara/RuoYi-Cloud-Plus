@@ -2,7 +2,7 @@ package org.dromara.system.dubbo;
 
 import lombok.RequiredArgsConstructor;
 import org.apache.dubbo.config.annotation.DubboService;
-import org.dromara.common.core.utils.MapstructUtils;
+import org.dromara.common.core.utils.CopyUtils;
 import org.dromara.system.api.RemoteDictService;
 import org.dromara.system.api.domain.vo.RemoteDictDataVo;
 import org.dromara.system.api.domain.vo.RemoteDictTypeVo;
@@ -35,7 +35,7 @@ public class RemoteDictServiceImpl implements RemoteDictService {
     @Override
     public RemoteDictTypeVo selectDictTypeByType(String dictType) {
         SysDictTypeVo vo = sysDictTypeService.selectDictTypeByType(dictType);
-        return MapstructUtils.convert(vo, RemoteDictTypeVo.class);
+        return CopyUtils.copy(vo, RemoteDictTypeVo.class);
     }
 
     /**
@@ -48,7 +48,7 @@ public class RemoteDictServiceImpl implements RemoteDictService {
     @Override
     public List<RemoteDictDataVo> selectDictDataByType(String dictType) {
         List<SysDictDataVo> list = sysDictTypeService.selectDictDataByType(dictType);
-        return MapstructUtils.convert(list, RemoteDictDataVo.class);
+        return CopyUtils.copy(list, RemoteDictDataVo.class);
     }
 
 }

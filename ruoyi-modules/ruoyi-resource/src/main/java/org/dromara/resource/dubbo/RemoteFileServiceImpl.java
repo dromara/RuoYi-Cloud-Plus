@@ -5,7 +5,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.config.annotation.DubboService;
 import org.dromara.common.core.exception.ServiceException;
-import org.dromara.common.core.utils.MapstructUtils;
+import org.dromara.common.core.utils.CopyUtils;
 import org.dromara.common.core.utils.StringUtils;
 import org.dromara.common.json.utils.JsonUtils;
 import org.dromara.common.oss.client.OssClient;
@@ -56,7 +56,7 @@ public class RemoteFileServiceImpl implements RemoteFileService {
     @Override
     public List<RemoteFile> selectByIds(String ossIds) {
         List<SysOssVo> sysOssVos = sysOssService.listByIds(StringUtils.splitTo(ossIds, Convert::toLong));
-        return MapstructUtils.convert(sysOssVos, RemoteFile.class);
+        return CopyUtils.copyList(sysOssVos, RemoteFile.class, mapping -> mapping.map("fileName", "name"));
     }
 
     @Override
@@ -64,7 +64,8 @@ public class RemoteFileServiceImpl implements RemoteFileService {
         if (ossId == null) {
             return null;
         }
-        return MapstructUtils.convert(sysOssService.getById(ossId), RemoteFile.class);
+        SysOssVo sysOssVo = sysOssService.getById(ossId);
+        return CopyUtils.copy(sysOssVo, RemoteFile.class, mapping -> mapping.map("fileName", "name"));
     }
 
     @Override
@@ -72,6 +73,7 @@ public class RemoteFileServiceImpl implements RemoteFileService {
         if (ossIds == null || ossIds.isEmpty()) {
             return List.of();
         }
-        return MapstructUtils.convert(sysOssService.listByIds(ossIds), RemoteFile.class);
+        return CopyUtils.copyList(sysOssService.listByIds(ossIds), RemoteFile.class,
+            mapping -> mapping.map("fileName", "name"));
     }
 }

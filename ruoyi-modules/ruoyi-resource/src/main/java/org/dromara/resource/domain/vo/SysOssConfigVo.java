@@ -1,6 +1,5 @@
 package org.dromara.resource.domain.vo;
 
-import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 import org.dromara.resource.domain.SysOssConfig;
 
@@ -16,7 +15,6 @@ import java.io.Serializable;
  * @date 2021-08-13
  */
 @Data
-@AutoMapper(target = SysOssConfig.class)
 public class SysOssConfigVo implements Serializable {
 
     @Serial

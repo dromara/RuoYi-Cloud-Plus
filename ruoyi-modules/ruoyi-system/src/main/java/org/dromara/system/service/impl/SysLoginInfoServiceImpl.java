@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.dromara.common.core.domain.PageResult;
-import org.dromara.common.core.utils.MapstructUtils;
+import org.dromara.common.core.utils.CopyUtils;
 import org.dromara.common.core.utils.StringUtils;
 import org.dromara.common.mybatis.core.page.PageQuery;
 import org.dromara.common.mybatis.core.query.QueryBuilder;
@@ -72,7 +72,7 @@ public class SysLoginInfoServiceImpl implements ISysLoginInfoService {
      */
     @Override
     public void insertLoginInfo(SysLoginInfoBo bo) {
-        SysLoginInfo loginInfo = MapstructUtils.convert(bo, SysLoginInfo.class);
+        SysLoginInfo loginInfo = CopyUtils.copy(bo, SysLoginInfo.class);
         loginInfo.setLoginTime(LocalDateTime.now());
         loginInfoMapper.insert(loginInfo);
     }

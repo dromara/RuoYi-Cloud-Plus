@@ -9,7 +9,7 @@ import org.dromara.common.core.domain.PageResult;
 import org.dromara.common.core.enums.PushSourceEnum;
 import org.dromara.common.core.enums.PushTypeEnum;
 import org.dromara.common.core.exception.ServiceException;
-import org.dromara.common.core.utils.MapstructUtils;
+import org.dromara.common.core.utils.CopyUtils;
 import org.dromara.common.core.utils.StringUtils;
 import org.dromara.common.json.utils.JsonUtils;
 import org.dromara.common.mybatis.core.mapper.LambdaCrudChainWrapper;
@@ -173,7 +173,7 @@ public class SysMessageServiceImpl implements ISysMessageService {
      * @return 消息展示VO
      */
     private SysMessageVo buildVo(SysMessage entity) {
-        SysMessageVo vo = MapstructUtils.convert(entity, SysMessageVo.class);
+        SysMessageVo vo = CopyUtils.copy(entity, SysMessageVo.class);
         vo.setData(parseData(entity.getDataJson()));
         return vo;
     }

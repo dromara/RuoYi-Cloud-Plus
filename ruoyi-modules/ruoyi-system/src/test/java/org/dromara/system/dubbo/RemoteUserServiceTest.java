@@ -68,11 +68,9 @@ class RemoteUserServiceTest {
         when(configuration.selectConfigByKey("sys.account.registerUser")).thenReturn("false", "true", "true");
         when(users.registerUser(local)).thenReturn(true);
         try (var beans = mockStatic(cn.hutool.extra.spring.SpringUtil.class)) {
-            var converter = mock(io.github.linpeilie.Converter.class);
-            beans.when(() -> cn.hutool.extra.spring.SpringUtil.getBean(io.github.linpeilie.Converter.class)).thenReturn(converter);
-            org.dromara.common.core.utils.MapstructUtils.convert((org.dromara.system.api.domain.bo.RemoteUserBo) null, org.dromara.system.domain.bo.SysUserBo.class);
-            try (var mapping = mockStatic(org.dromara.common.core.utils.MapstructUtils.class)) {
-                mapping.when(() -> org.dromara.common.core.utils.MapstructUtils.convert(input,
+            org.dromara.common.core.utils.CopyUtils.copy((org.dromara.system.api.domain.bo.RemoteUserBo) null, org.dromara.system.domain.bo.SysUserBo.class);
+            try (var mapping = mockStatic(org.dromara.common.core.utils.CopyUtils.class)) {
+                mapping.when(() -> org.dromara.common.core.utils.CopyUtils.copy(input,
                     org.dromara.system.domain.bo.SysUserBo.class)).thenReturn(local);
                 assertThrows(org.dromara.common.core.exception.ServiceException.class, () -> service.registerUserInfo(input));
                 assertThrows(UserException.class, () -> service.registerUserInfo(input));

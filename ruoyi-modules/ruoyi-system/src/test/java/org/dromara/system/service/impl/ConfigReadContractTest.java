@@ -6,7 +6,7 @@ import org.dromara.common.core.utils.SpringUtils;
 import org.dromara.system.domain.bo.SysConfigBo;
 import org.dromara.system.domain.SysConfig;
 import org.dromara.system.mapper.SysConfigMapper;
-import org.dromara.common.core.utils.MapstructUtils;
+import org.dromara.common.core.utils.CopyUtils;
 import org.dromara.common.core.exception.ServiceException;
 import tools.jackson.databind.json.JsonMapper;
 import java.util.List;
@@ -41,9 +41,9 @@ class ConfigReadContractTest {
             config.setConfigValue("light");
             when(mapper.selectById(5L)).thenReturn(config);
             when(mapper.updateById(config)).thenReturn(1);
-            try (var beans = mockStatic(SpringUtil.class); var mapping = mockStatic(MapstructUtils.class);
+            try (var beans = mockStatic(SpringUtil.class); var mapping = mockStatic(CopyUtils.class);
                  var cache = mockStatic(org.dromara.common.redis.utils.CacheUtils.class)) {
-                mapping.when(() -> MapstructUtils.convert(request, SysConfig.class)).thenReturn(config);
+                mapping.when(() -> CopyUtils.copy(request, SysConfig.class)).thenReturn(config);
                 assertEquals("light", service.updateConfig(request));
                 cache.verifyNoInteractions();
             }
@@ -90,8 +90,8 @@ class ConfigReadContractTest {
         config.setConfigValue("dark");
         when(query.updateCount(config)).thenReturn(rows);
         var service = new SysConfigServiceImpl(mapper);
-        try (var beans = mockStatic(SpringUtil.class); var mapping = mockStatic(MapstructUtils.class)) {
-            mapping.when(() -> MapstructUtils.convert(bo, SysConfig.class)).thenReturn(config);
+        try (var beans = mockStatic(SpringUtil.class); var mapping = mockStatic(CopyUtils.class)) {
+            mapping.when(() -> CopyUtils.copy(bo, SysConfig.class)).thenReturn(config);
             if (rows == 0) {
                 assertThrows(ServiceException.class, () -> service.updateConfig(bo));
             } else {

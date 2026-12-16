@@ -291,7 +291,7 @@ public class SysDeptServiceImpl implements ISysDeptService {
         if (!SystemConstants.NORMAL.equals(info.getStatus())) {
             throw new ServiceException("部门停用，不允许新增");
         }
-        SysDept dept = MapstructUtils.convert(bo, SysDept.class);
+        SysDept dept = CopyUtils.copy(bo, SysDept.class);
         dept.setAncestors(info.getAncestors() + StringUtils.SEPARATOR + dept.getParentId());
         return deptMapper.insert(dept);
     }
@@ -309,7 +309,7 @@ public class SysDeptServiceImpl implements ISysDeptService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateDept(SysDeptBo bo) {
-        SysDept dept = MapstructUtils.convert(bo, SysDept.class);
+        SysDept dept = CopyUtils.copy(bo, SysDept.class);
         SysDept oldDept = deptMapper.selectById(dept.getDeptId());
         if (ObjectUtil.isNull(oldDept)) {
             throw new ServiceException("部门不存在，无法修改");

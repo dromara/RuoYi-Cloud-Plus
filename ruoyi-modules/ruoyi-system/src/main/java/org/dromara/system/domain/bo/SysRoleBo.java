@@ -1,6 +1,5 @@
 package org.dromara.system.domain.bo;
 
-import io.github.linpeilie.annotations.AutoMapper;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -22,7 +21,6 @@ import java.util.Map;
 
 @Data
 @NoArgsConstructor
-@AutoMapper(target = SysRole.class, reverseConvertGenerate = false)
 public class SysRoleBo implements Serializable {
 
     @Serial

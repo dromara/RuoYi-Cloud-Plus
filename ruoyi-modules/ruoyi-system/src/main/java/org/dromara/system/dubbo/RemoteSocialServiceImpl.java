@@ -2,7 +2,7 @@ package org.dromara.system.dubbo;
 
 import lombok.RequiredArgsConstructor;
 import org.apache.dubbo.config.annotation.DubboService;
-import org.dromara.common.core.utils.MapstructUtils;
+import org.dromara.common.core.utils.CopyUtils;
 import org.dromara.system.api.RemoteSocialService;
 import org.dromara.system.api.domain.bo.RemoteSocialBo;
 import org.dromara.system.api.domain.vo.RemoteSocialVo;
@@ -33,7 +33,7 @@ public class RemoteSocialServiceImpl implements RemoteSocialService {
     @Override
     public List<RemoteSocialVo> selectByAuthId(String authId) {
         List<SysSocial> list = sysSocialService.listByAuthId(authId);
-        return MapstructUtils.convert(list, RemoteSocialVo.class);
+        return CopyUtils.copy(list, RemoteSocialVo.class);
     }
 
     /**
@@ -44,7 +44,7 @@ public class RemoteSocialServiceImpl implements RemoteSocialService {
     @Override
     public List<RemoteSocialVo> queryList(RemoteSocialBo bo) {
         List<SysSocial> list = sysSocialService.listByUserIdAndSource(bo.getUserId(), bo.getSource());
-        return MapstructUtils.convert(list, RemoteSocialVo.class);
+        return CopyUtils.copy(list, RemoteSocialVo.class);
     }
 
     /**
@@ -54,7 +54,7 @@ public class RemoteSocialServiceImpl implements RemoteSocialService {
      */
     @Override
     public void insertByBo(RemoteSocialBo bo) {
-        sysSocialService.insert(MapstructUtils.convert(bo, SysSocial.class));
+        sysSocialService.insert(CopyUtils.copy(bo, SysSocial.class));
     }
 
     /**
@@ -64,7 +64,7 @@ public class RemoteSocialServiceImpl implements RemoteSocialService {
      */
     @Override
     public void updateByBo(RemoteSocialBo bo) {
-        sysSocialService.updateById(MapstructUtils.convert(bo, SysSocial.class));
+        sysSocialService.updateById(CopyUtils.copy(bo, SysSocial.class));
     }
 
     /**

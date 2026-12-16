@@ -36,9 +36,9 @@ class OssConfigurationStartupTest {
         updated.setConfigKey("archive");
         var bo = new org.dromara.resource.domain.bo.SysOssConfigBo();
         try (var beans = mockStatic(SpringUtil.class);
-             var mapping = mockStatic(org.dromara.common.core.utils.MapstructUtils.class);
+             var mapping = mockStatic(org.dromara.common.core.utils.CopyUtils.class);
              var spring = mockStatic(org.dromara.common.core.utils.SpringUtils.class)) {
-            mapping.when(() -> org.dromara.common.core.utils.MapstructUtils.convert(bo, SysOssConfig.class))
+            mapping.when(() -> org.dromara.common.core.utils.CopyUtils.copy(bo, SysOssConfig.class))
                 .thenReturn(updated);
             var service = new SysOssConfigServiceImpl(mapper);
             if (ownKey) {

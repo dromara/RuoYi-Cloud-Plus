@@ -8,7 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.dromara.common.core.constant.SystemConstants;
 import org.dromara.common.core.domain.PageResult;
 import org.dromara.common.core.exception.ServiceException;
-import org.dromara.common.core.utils.MapstructUtils;
+import org.dromara.common.core.utils.CopyUtils;
 import org.dromara.common.core.utils.StreamUtils;
 import org.dromara.common.core.utils.StringUtils;
 import org.dromara.common.mybatis.core.page.PageQuery;
@@ -99,7 +99,7 @@ public class FlwSpelServiceImpl implements IFlwSpelService {
      */
     @Override
     public Boolean insertByBo(FlowSpelBo bo) {
-        FlowSpel add = MapstructUtils.convert(bo, FlowSpel.class);
+        FlowSpel add = CopyUtils.copy(bo, FlowSpel.class);
         validEntityBeforeSave(add);
         boolean flag = spelMapper.insert(add) > 0;
         if (flag) {
@@ -116,7 +116,7 @@ public class FlwSpelServiceImpl implements IFlwSpelService {
      */
     @Override
     public Boolean updateByBo(FlowSpelBo bo) {
-        FlowSpel update = MapstructUtils.convert(bo, FlowSpel.class);
+        FlowSpel update = CopyUtils.copy(bo, FlowSpel.class);
         validEntityBeforeSave(update);
         return spelMapper.updateById(update) > 0;
     }

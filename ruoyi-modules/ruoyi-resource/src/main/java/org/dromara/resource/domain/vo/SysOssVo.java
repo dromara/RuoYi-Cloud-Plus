@@ -1,6 +1,5 @@
 package org.dromara.resource.domain.vo;
 
-import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 import org.dromara.common.translation.annotation.Translation;
 import org.dromara.common.translation.constant.TransConstant;
@@ -16,7 +15,6 @@ import java.time.LocalDateTime;
  * @author Lion Li
  */
 @Data
-@AutoMapper(target = SysOss.class)
 public class SysOssVo implements Serializable {
 
     @Serial
