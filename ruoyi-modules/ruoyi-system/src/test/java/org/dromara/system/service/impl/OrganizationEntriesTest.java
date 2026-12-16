@@ -44,7 +44,7 @@ class OrganizationEntriesTest {
     @Test
     void roleQueriesPreservePageTotalAndAssignedRoleCannotBeDisabled() {
         var mapper = mock(SysRoleMapper.class);
-        var service = spy(new SysRoleServiceImpl(mapper, mock(), mock(), mock()));
+        var service = spy(new SysRoleServiceImpl(mapper, mock(), mock(), mock(), mock()));
         var role = new SysRoleVo();
         var page = new Page<SysRoleVo>(1, 10, 17);
         page.setRecords(List.of(role));
@@ -121,7 +121,7 @@ class OrganizationEntriesTest {
         var menus = mock(SysRoleMenuMapper.class);
         var departments = mock(SysRoleDeptMapper.class);
         var assignments = mock(SysUserRoleMapper.class);
-        var service = new SysRoleServiceImpl(mapper, menus, assignments, departments);
+        var service = new SysRoleServiceImpl(mapper, menus, assignments, departments, mock());
         var assigned = new SysRoleVo();
         assigned.setRoleId(7L);
         var available = new SysRoleVo();
