@@ -9,7 +9,6 @@ import org.dromara.common.core.exception.ServiceException;
 import org.dromara.common.core.utils.StringUtils;
 import org.dromara.common.encrypt.annotation.ApiEncrypt;
 import org.dromara.common.encrypt.properties.ApiDecryptProperties;
-import org.dromara.common.encrypt.utils.EncryptUtils;
 import org.springframework.http.HttpMethod;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerExceptionResolver;
@@ -102,7 +101,7 @@ public class CryptoFilter implements Filter {
             if (decryptRequestBodyWrapper == null) {
                 throw new IllegalStateException("响应加密需要对应的加密请求密钥");
             }
-            String encryptContent = responseBodyWrapper.getEncryptContent(servletResponse, decryptRequestBodyWrapper.getAesPassword());
+            String encryptContent = responseBodyWrapper.getEncryptContent(servletResponse, decryptRequestBodyWrapper.getPassword());
             // 对加密后的内容写出
             servletResponse.getWriter().write(encryptContent);
         }
