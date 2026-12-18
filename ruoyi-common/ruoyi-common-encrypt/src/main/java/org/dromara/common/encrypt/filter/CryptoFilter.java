@@ -88,6 +88,11 @@ public class CryptoFilter implements Filter {
                 throw new IllegalArgumentException();
             }
             String target = servletRequest.getRequestURI().substring(servletRequest.getContextPath().length());
+            // 网关转发时移除了服务前缀，恢复客户端参与 GCM 认证的路径。
+            String prefix = servletRequest.getHeader("X-Forwarded-Prefix");
+            if (StringUtils.isNotBlank(prefix) && prefix.matches("/[a-zA-Z0-9_-]+")) {
+                target = prefix + target;
+            }
             if (servletRequest.getQueryString() != null) {
                 target += "?" + servletRequest.getQueryString();
             }
