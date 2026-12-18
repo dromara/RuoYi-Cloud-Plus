@@ -479,7 +479,7 @@ public final class CopyUtils {
                 if (property.listElementType != null) {
                     visitor.visitLdcInsn(Type.getType(property.listElementType));
                     visitor.visitMethodInsn(Opcodes.INVOKESTATIC, Type.getInternalName(CopyUtils.class), "copy",
-                        "(Ljava/util/List;Ljava/lang/Class;)Ljava/util/List;", false);
+                        "(Ljava/util/Collection;Ljava/lang/Class;)Ljava/util/List;", false);
                     visitor.visitTypeInsn(Opcodes.CHECKCAST, Type.getInternalName(property.setter.getParameterTypes()[0]));
                 } else if (property.mapValueType != null) {
                     visitor.visitLdcInsn(Type.getType(property.mapValueType));
