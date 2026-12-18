@@ -150,6 +150,7 @@ class GeneratedBusinessCodeTest {
             String controller = "main/java/org/example/billing/controller/InvoiceController.java";
             assertThat(files).containsKeys(page, controller, "invoiceMenu.sql", "main/resources/mapper/billing/InvoiceMapper.xml",
                 frontend + "/api/billing/invoice/index.ts", frontend + "/api/billing/invoice/types.ts");
+            assertThat(preview).containsKey(page);
             assertThat(files.get(page)).isEqualTo(preview.get(page));
             for (String path : List.of(controller, "invoiceMenu.sql", page)) {
                 assertThat(files.get(path)).as(path).contains("billing:invoice:edit");
