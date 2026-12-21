@@ -72,12 +72,18 @@ class SysPostServiceImplTest {
     @Test
     void singlePostDeletionRejectsAssignedPost() {
         var mapper = mock(SysPostMapper.class);
-        var service = spy(new SysPostServiceImpl(mapper, mock(SysDeptMapper.class), mock(SysUserPostMapper.class)));
+        var assignments = mock(SysUserPostMapper.class, RETURNS_DEEP_STUBS);
+        var service = new SysPostServiceImpl(mapper, mock(SysDeptMapper.class), assignments);
         var post = new SysPost();
         post.setPostId(7L);
         post.setPostName("仓管");
         when(mapper.selectByIds(List.of(7L))).thenReturn(List.of(post));
-        doReturn(1L).when(service).countUserPostById(7L);
+        var link = new org.dromara.system.domain.SysUserPost();
+        link.setPostId(7L);
+        var query = assignments.lambda();
+        when(query.select(any(com.baomidou.mybatisplus.core.toolkit.support.SFunction.class))).thenReturn(query);
+        when(query.in(any(), eq(List.of(7L)))).thenReturn(query);
+        when(query.list()).thenReturn(List.of(link));
         assertThrows(ServiceException.class, () -> service.deletePostById(7L));
         verify(mapper, never()).deleteById(7L);
         verify(mapper, never()).deleteByIds(anyCollection());

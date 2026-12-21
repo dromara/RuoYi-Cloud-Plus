@@ -61,7 +61,12 @@ class OrganizationEntriesTest {
     @Test
     void postQueriesPreserveRecordsAndSingleDeletionUsesTheSameValidationAsBatch() {
         var mapper = mock(SysPostMapper.class);
-        var service = new SysPostServiceImpl(mapper, mock(), mock());
+        var assignments = mock(org.dromara.system.mapper.SysUserPostMapper.class, RETURNS_DEEP_STUBS);
+        var query = assignments.lambda();
+        when(query.select(any(com.baomidou.mybatisplus.core.toolkit.support.SFunction.class))).thenReturn(query);
+        when(query.in(any(), org.mockito.Mockito.eq(List.of(7L)))).thenReturn(query);
+        when(query.list()).thenReturn(List.of());
+        var service = new SysPostServiceImpl(mapper, mock(), assignments);
         var post = new SysPostVo();
         var page = new Page<SysPostVo>(1, 10, 17);
         page.setRecords(List.of(post));
