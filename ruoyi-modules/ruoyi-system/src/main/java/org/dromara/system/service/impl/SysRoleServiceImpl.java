@@ -2,7 +2,6 @@ package org.dromara.system.service.impl;
 
 import cn.dev33.satoken.exception.NotLoginException;
 import cn.dev33.satoken.stp.StpUtil;
-import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
@@ -16,6 +15,7 @@ import org.dromara.common.core.utils.CopyUtils;
 import org.dromara.common.core.utils.SpringUtils;
 import org.dromara.common.core.utils.StreamUtils;
 import org.dromara.common.core.utils.StringUtils;
+import org.dromara.common.core.utils.ThreadUtils;
 import org.dromara.common.mybatis.core.page.PageQuery;
 import org.dromara.common.mybatis.core.query.QueryBuilder;
 import org.dromara.common.mybatis.enums.DataScopeType;
@@ -554,9 +554,13 @@ public class SysRoleServiceImpl implements ISysRoleService {
     public int deleteRoleByIds(List<Long> roleIds) {
         checkRoleDataScope(roleIds);
         List<SysRole> roles = roleMapper.selectByIds(roleIds);
+        Set<Long> assignedRoleIds = new HashSet<>(userRoleMapper.lambda()
+            .select(SysUserRole::getRoleId)
+            .in(SysUserRole::getRoleId, roleIds)
+            .list().stream().map(SysUserRole::getRoleId).toList());
         for (SysRole role : roles) {
-            checkRoleAllowed(BeanUtil.toBean(role, SysRoleBo.class));
-            if (countUserRoleByRoleId(role.getRoleId()) > 0) {
+            checkRoleAllowed(CopyUtils.copy(role, SysRoleBo.class));
+            if (assignedRoleIds.contains(role.getRoleId())) {
                 throw new ServiceException(String.format("%1$s已分配，不能删除!", role.getRoleName()));
             }
         }
@@ -667,23 +671,22 @@ public class SysRoleServiceImpl implements ISysRoleService {
             return;
         }
         // 角色关联的在线用户量过大会导致redis阻塞卡顿 谨慎操作
-        keys.parallelStream().forEach(key -> {
-            String token = StringUtils.substringAfterLast(key, StringUtils.COLON);
-            // 如果已经过期则跳过
-            if (StpUtil.stpLogic.getTokenActiveTimeoutByToken(token) < -1) {
-                return;
-            }
-            LoginUser loginUser = LoginHelper.getLoginUser(token);
-            if (ObjectUtil.isNull(loginUser) || CollUtil.isEmpty(loginUser.getRoles())) {
-                return;
-            }
-            if (loginUser.getRoles().stream().anyMatch(r -> r.getRoleId().equals(roleId))) {
-                try {
-                    StpUtil.logoutByTokenValue(token);
-                } catch (NotLoginException ignored) {
+        ThreadUtils.virtualInvokeAll(keys.stream().map(key -> (Runnable) () -> {
+                String token = StringUtils.substringAfterLast(key, StringUtils.COLON);
+                if (StpUtil.stpLogic.getTokenActiveTimeoutByToken(token) < -1) {
+                    return;
                 }
-            }
-        });
+                LoginUser loginUser = LoginHelper.getLoginUser(token);
+                if (ObjectUtil.isNull(loginUser) || CollUtil.isEmpty(loginUser.getRoles())) {
+                    return;
+                }
+                if (loginUser.getRoles().stream().anyMatch(r -> r.getRoleId().equals(roleId))) {
+                    try {
+                        StpUtil.logoutByTokenValue(token);
+                    } catch (NotLoginException ignored) {
+                    }
+                }
+            }).toArray(Runnable[]::new));
     }
 
     /**
@@ -698,28 +701,31 @@ public class SysRoleServiceImpl implements ISysRoleService {
      */
     @Override
     public void cleanOnlineUser(List<Long> userIds) {
+        if (CollUtil.isEmpty(userIds)) {
+            return;
+        }
+        Set<Long> userIdSet = new HashSet<>(userIds);
         List<String> keys = StpUtil.searchTokenValue("", 0, -1, false);
         if (CollUtil.isEmpty(keys)) {
             return;
         }
         // 角色关联的在线用户量过大会导致redis阻塞卡顿 谨慎操作
-        keys.parallelStream().forEach(key -> {
-            String token = StringUtils.substringAfterLast(key, StringUtils.COLON);
-            // 如果已经过期则跳过
-            if (StpUtil.stpLogic.getTokenActiveTimeoutByToken(token) < -1) {
-                return;
-            }
-            LoginUser loginUser = LoginHelper.getLoginUser(token);
-            if (ObjectUtil.isNull(loginUser)) {
-                return;
-            }
-            if (userIds.contains(loginUser.getUserId())) {
-                try {
-                    StpUtil.logoutByTokenValue(token);
-                } catch (NotLoginException ignored) {
+        ThreadUtils.virtualInvokeAll(keys.stream().map(key -> (Runnable) () -> {
+                String token = StringUtils.substringAfterLast(key, StringUtils.COLON);
+                if (StpUtil.stpLogic.getTokenActiveTimeoutByToken(token) < -1) {
+                    return;
                 }
-            }
-        });
+                LoginUser loginUser = LoginHelper.getLoginUser(token);
+                if (ObjectUtil.isNull(loginUser)) {
+                    return;
+                }
+                if (userIdSet.contains(loginUser.getUserId())) {
+                    try {
+                        StpUtil.logoutByTokenValue(token);
+                    } catch (NotLoginException ignored) {
+                    }
+                }
+            }).toArray(Runnable[]::new));
     }
 
 }

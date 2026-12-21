@@ -23,8 +23,10 @@ import org.dromara.system.service.ISysPostService;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * 岗位信息 服务层处理
@@ -223,8 +225,12 @@ public class SysPostServiceImpl implements ISysPostService {
     @Override
     public int deletePostByIds(List<Long> postIds) {
         List<SysPost> list = postMapper.selectByIds(postIds);
+        Set<Long> assignedPostIds = new HashSet<>(userPostMapper.lambda()
+            .select(SysUserPost::getPostId)
+            .in(SysUserPost::getPostId, postIds)
+            .list().stream().map(SysUserPost::getPostId).toList());
         for (SysPost post : list) {
-            if (this.countUserPostById(post.getPostId()) > 0) {
+            if (assignedPostIds.contains(post.getPostId())) {
                 throw new ServiceException("{}已分配，不能删除!", post.getPostName());
             }
         }

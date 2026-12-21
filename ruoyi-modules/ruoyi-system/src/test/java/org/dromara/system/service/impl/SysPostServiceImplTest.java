@@ -36,12 +36,18 @@ class SysPostServiceImplTest {
     @org.junit.jupiter.params.provider.ValueSource(booleans = {true,false})
     void batchDeletionValidatesTheWholeSelection(boolean assigned) {
         var mapper = mock(org.dromara.system.mapper.SysPostMapper.class);
-        var service = spy(new SysPostServiceImpl(mapper, mock(), mock()));
+        var assignments = mock(SysUserPostMapper.class, RETURNS_DEEP_STUBS);
+        var service = new SysPostServiceImpl(mapper, mock(), assignments);
         var post = new org.dromara.system.domain.SysPost();
         post.setPostId(7L);
         var ids = java.util.List.of(6L, 7L);
         when(mapper.selectByIds(ids)).thenReturn(java.util.List.of(post));
-        doReturn(assigned ? 1L : 0L).when(service).countUserPostById(7L);
+        var link = new org.dromara.system.domain.SysUserPost();
+        link.setPostId(7L);
+        var query = assignments.lambda();
+        when(query.select(any(com.baomidou.mybatisplus.core.toolkit.support.SFunction.class))).thenReturn(query);
+        when(query.in(any(), eq(ids))).thenReturn(query);
+        when(query.list()).thenReturn(assigned ? List.of(link) : List.of());
         when(mapper.deleteByIds(ids)).thenReturn(1);
         if (assigned) {
             org.junit.jupiter.api.Assertions.assertThrows(org.dromara.common.core.exception.ServiceException.class,

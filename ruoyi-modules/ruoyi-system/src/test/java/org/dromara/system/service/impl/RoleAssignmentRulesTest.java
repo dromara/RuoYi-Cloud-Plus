@@ -47,24 +47,29 @@ class RoleAssignmentRulesTest {
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     void assignedRolePreventsBatchDeletion(boolean assigned) {
-        var rolesService = spy(service);
+        var assignments = mock(SysUserRoleMapper.class, RETURNS_DEEP_STUBS);
+        var rolesService = spy(new SysRoleServiceImpl(roles, mock(), assignments, mock(), mock()));
         var ids = List.of(41L, 42L);
         doNothing().when(rolesService).checkRoleDataScope(ids);
         var role = new org.dromara.system.domain.SysRole();
         role.setRoleId(42L);
         when(roles.selectByIds(ids)).thenReturn(List.of(role));
         doNothing().when(rolesService).checkRoleAllowed(any());
-        doReturn(assigned ? 1L : 0L).when(rolesService).countUserRoleByRoleId(42L);
+        var link = new org.dromara.system.domain.SysUserRole();
+        link.setRoleId(42L);
+        var query = assignments.lambda();
+        when(query.select(any(com.baomidou.mybatisplus.core.toolkit.support.SFunction.class))).thenReturn(query);
+        when(query.in(any(), eq(ids))).thenReturn(query);
+        when(query.list()).thenReturn(assigned ? List.of(link) : List.of());
         if (assigned) {
             assertThrows(ServiceException.class, () -> rolesService.deleteRoleByIds(ids));
             verify(roles, never()).deleteByIds(ids);
         } else {
             var roleMenus = mock(SysRoleMenuMapper.class, RETURNS_DEEP_STUBS);
             var roleDepartments = mock(SysRoleDeptMapper.class, RETURNS_DEEP_STUBS);
-            var deletable = spy(new SysRoleServiceImpl(roles, roleMenus, mock(), roleDepartments, mock()));
+            var deletable = spy(new SysRoleServiceImpl(roles, roleMenus, assignments, roleDepartments, mock()));
             doNothing().when(deletable).checkRoleDataScope(ids);
             doNothing().when(deletable).checkRoleAllowed(any());
-            doReturn(0L).when(deletable).countUserRoleByRoleId(42L);
             var menus = roleMenus.lambda();
             var departments = roleDepartments.lambda();
             when(menus.in(any(), eq(ids))).thenReturn(menus);

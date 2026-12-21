@@ -30,7 +30,7 @@ class TaskReadAccessTest {
 
         FlowTask task = new FlowTask().setInstanceId(7L);
         task.setId(12L);
-        when(tasks.getById(12L)).thenReturn(task);
+        when(tasks.getByIds(List.of(12L))).thenReturn(List.of(task));
         var reviewer = new FlowUser().setProcessedBy(role.equals("approver") ? "4" : "9")
             .setType(TaskAssigneeType.APPROVER.getCode());
         when(relations.getByAssociateds(List.of(12L))).thenReturn(List.of(reviewer));
