@@ -7,7 +7,7 @@ description: Cloud 后端专家。用于当前 RuoYi-Cloud-Plus 项目中的 Dub
 
 ## 核心原则
 
-1. 先读 `.codex/skills/ruoyi-plus-ai-coding/references/cloud.md`。
+1. 先核对目标服务的接口定义、提供方实现和调用方配置。
 2. 再读目标远程接口、provider 实现、consumer 调用点、mock/stub 和 pom 依赖。
 3. 服务间能力优先通过 `ruoyi-api-*` 的 `RemoteXxxService` 契约暴露，不跨模块直接注入对方 mapper/service/entity。
 4. 修改远程接口签名时同步检查所有 `@DubboReference`、`@DubboService`、mock/stub、转换器和调用点。
