@@ -18,7 +18,7 @@
         <spring-cloud-alibaba.version>2025.1.0.0</spring-cloud-alibaba.version>
         <seata.version>2.6.0</seata.version>
         <nacos.client.version>3.3.0</nacos.client.version>
-        <dubbo.version>3.3.6</dubbo.version>
+        <dubbo.version>3.3.8</dubbo.version>
         <dubbo-extensions.version>3.3.1</dubbo-extensions.version>
     </properties>
     <dependencyManagement>
