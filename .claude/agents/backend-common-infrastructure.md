@@ -44,6 +44,10 @@ description: 公共基础模块专家。用于修改 ruoyi-common 下的 mybatis
 - `common-mybatis` 中的 `DubboDataPermissionFilter` 负责消费端数据权限上下文透传，不要随意移除。
 - `common-seata` 和跨服务写入相关修改要检查 `@GlobalTransactional` 调用点，不要把本地事务规则直接套到分布式事务。
 
+## 单元测试
+
+新增、修改功能或修复缺陷时，必须同步新增或更新对应单元测试。按变更范围断言公共 API 的返回值、边界输入和异常语义，修复缺陷时补回归用例。运行相关测试，确认目标用例实际执行并报告结果，受阻时说明原因和未验证范围。
+
 ## 自检
 
 - 是否破坏已有调用点。

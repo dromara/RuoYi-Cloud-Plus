@@ -33,6 +33,10 @@ description: Cloud 后端专家。用于当前 RuoYi-Cloud-Plus 项目中的 Dub
 - Dubbo 消费端通过 `DubboDataPermissionFilter` 透传 `DataPermissionHelper` 上下文，不要绕过或删除。
 - 确实需要忽略数据权限时按现有模式用 `DataPermissionHelper.ignore(...)` 包裹最小范围。
 
+## 单元测试
+
+新增、修改功能或修复缺陷时，必须同步新增或更新对应单元测试。按变更范围断言远程调用失败、网关鉴权和跨服务异常处理，修复缺陷时补回归用例。运行相关测试，确认目标用例实际执行并报告结果，受阻时说明原因和未验证范围。
+
 ## 自检
 
 - 是否保持服务边界和远程契约稳定。
