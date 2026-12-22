@@ -39,6 +39,9 @@ spring:
         validate-after-inactivity: 30s
       server:
         webmvc:
+          websocket:
+            enabled: true
+            allowed-origins: '*'
           discovery:
             locator:
               lowerCaseServiceId: true
