@@ -56,7 +56,7 @@ public class GatewayConfig {
             "Authorization", "clientid", "credential", "X-XSRF-TOKEN",
             "isToken", "token", "Admin-Token", "App-Token", "Encrypt-Key", "isEncrypt"
         ));
-        config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "HEAD"));
+        config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"));
         config.setExposedHeaders(List.of("*"));
         config.setMaxAge(18000L);
 
